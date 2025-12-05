@@ -14,9 +14,12 @@ export function AuthProvider({ children }) {
         const token = localStorage.getItem('token');
         if (token) {
           const response = await api.get('/auth/me');
-          setUser(response.data.user);
+          if (response.data.success && response.data.user) {
+            setUser(response.data.user);
+          }
         }
       } catch (error) {
+        console.error('Auth check failed:', error);
         localStorage.removeItem('token');
       } finally {
         setLoading(false);

@@ -1,5 +1,6 @@
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
+import ThemeToggle from '../components/ThemeToggle';
 
 function Dashboard() {
   const { user, logout } = useAuth();
@@ -14,20 +15,23 @@ function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F7FA]">
+    <div className="min-h-screen bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:to-gray-800 transition-colors duration-300">
       {/* Header */}
-      <header className="bg-white shadow-md">
+      <header className="bg-white dark:bg-gray-800 shadow-md border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-[#004AAD] to-[#00A0E4] rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] rounded-lg flex items-center justify-center shadow-lg">
                 <span className="text-white font-bold text-xl">C</span>
               </div>
-              <h1 className="text-2xl font-bold text-[#004AAD]">CollabSphere</h1>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] bg-clip-text text-transparent">CollabSphere</h1>
             </div>
-            <button onClick={logout} className="btn-primary text-sm py-2 px-4">
-              Logout
-            </button>
+            <div className="flex items-center gap-4">
+              <ThemeToggle />
+              <button onClick={logout} className="btn-primary text-sm py-2 px-4">
+                Logout
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -36,21 +40,21 @@ function Dashboard() {
       <main className="container mx-auto px-6 py-12">
         <div className="max-w-4xl mx-auto">
           {/* Welcome Card */}
-          <div className="card mb-8">
-            <h2 className="text-3xl font-bold text-gray-800 mb-2">
+          <div className="card bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 mb-8 transition-colors duration-300">
+            <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">
               Welcome, {user?.username}! 👋
             </h2>
-            <p className="text-gray-600 text-lg">
-              Role: <span className="font-semibold text-[#004AAD]">{getRoleDisplay(user?.role)}</span>
+            <p className="text-gray-600 dark:text-gray-400 text-lg">
+              Role: <span className="font-semibold bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] bg-clip-text text-transparent">{getRoleDisplay(user?.role)}</span>
             </p>
-            <p className="text-gray-600 mt-2">
+            <p className="text-gray-600 dark:text-gray-400 mt-2">
               Email: <span className="font-medium">{user?.email}</span>
             </p>
           </div>
 
           {/* User Details Card */}
-          <div className="card">
-            <h3 className="text-2xl font-bold text-gray-800 mb-6">Your Profile</h3>
+          <div className="card bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 transition-colors duration-300">
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">Your Profile</h3>
             
             <div className="space-y-4">
               {user?.role === 'expert' && (
