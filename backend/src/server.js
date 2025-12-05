@@ -15,6 +15,7 @@ import fundingRoutes from './routes/fundingRoutes.js';
 import vcRoutes from './routes/vcRoutes.js';
 import investmentRoutes from './routes/investmentRoutes.js';
 import startupRoutes from './routes/startupRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -44,7 +45,7 @@ app.use('/api/funding', fundingRoutes);
 app.use('/api/vc', vcRoutes);
 app.use('/api/investments', investmentRoutes);
 app.use('/api/startups', startupRoutes);
-app.use('/api/users', startupRoutes); // For search-experts endpoint
+app.use('/api/users', userRoutes); // User profile routes
 
 // Health check route
 app.get('/', (req, res) => {

@@ -27,11 +27,24 @@ function SearchBar({ placeholder = "Search...", onSearch, filters = [] }) {
   const getFilterOptions = (filterName) => {
     switch(filterName) {
       case 'skills':
-        return ['React', 'Node.js', 'Python', 'Java', 'JavaScript', 'TypeScript', 'MongoDB', 'SQL', 'AWS', 'Docker'];
+        return ['React', 'Node.js', 'Python', 'Java', 'JavaScript', 'TypeScript', 'MongoDB', 'PostgreSQL', 'AWS', 'Docker', 'Kubernetes', 'GraphQL', 'Vue.js', 'Angular', 'Django', 'Flask', 'Express', 'Next.js'];
       case 'domain':
-        return ['Web Development', 'Mobile Apps', 'AI/ML', 'Data Science', 'Cloud Computing', 'DevOps', 'UI/UX Design'];
+        return [
+          'Software Engineering', 
+          'Mobile App Development', 
+          'Cloud Engineering',
+          'Cybersecurity', 
+          'AI & Machine Learning', 
+          'Data Engineering',
+          'Blockchain Solutions', 
+          'DevOps & Automation', 
+          'UI/UX Design',
+          'Product Management',
+          'Web Development',
+          'Game Development'
+        ];
       case 'experience':
-        return ['student', 'professional', 'expert'];
+        return ['Beginner', 'Intermediate', 'Advanced', 'Expert'];
       case 'industry':
         return ['Technology', 'Healthcare', 'Finance', 'Education', 'E-commerce'];
       case 'stage':

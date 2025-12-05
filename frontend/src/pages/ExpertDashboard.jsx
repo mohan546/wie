@@ -121,7 +121,14 @@ function ExpertDashboard() {
 
           {/* Profile Section */}
           <div className="mb-8">
-            <ProfileSection />
+            <div className="flex items-center justify-between">
+              <ProfileSection />
+              <Link to="/profile/edit">
+                <button className="btn-secondary">
+                  ✏️ Edit Profile
+                </button>
+              </Link>
+            </div>
           </div>
 
           {/* Stats Cards */}

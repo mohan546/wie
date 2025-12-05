@@ -21,21 +21,23 @@ function TagInput({ label, name, value = [], onChange, placeholder, required = f
   };
 
   return (
-    <div className="mb-4">
-      <label className="block text-gray-700 font-medium mb-2">
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
+    <div>
+      {label && (
+        <label className="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+          {label} {required && <span className="text-red-500">*</span>}
+        </label>
+      )}
       <div className="input-field min-h-[48px] flex flex-wrap gap-2 p-2">
         {value.map((tag, index) => (
           <span
             key={index}
-            className="bg-[#FFC235] text-[#1A1A1A] px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2"
+            className="bg-[#FFC235] dark:bg-[#F59E0B] text-[#1A1A1A] dark:text-white px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2"
           >
             {tag}
             <button
               type="button"
               onClick={() => removeTag(tag)}
-              className="hover:text-gray-700 font-bold"
+              className="hover:text-gray-700 dark:hover:text-gray-300 font-bold"
             >
               ×
             </button>
@@ -47,10 +49,9 @@ function TagInput({ label, name, value = [], onChange, placeholder, required = f
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={value.length === 0 ? placeholder : ''}
-          className="flex-1 min-w-[120px] outline-none bg-transparent"
+          className="flex-1 min-w-[120px] outline-none bg-transparent dark:text-white dark:placeholder-gray-400"
         />
       </div>
-      <p className="text-xs text-gray-500 mt-1">Press Enter or comma to add tags</p>
     </div>
   );
 }

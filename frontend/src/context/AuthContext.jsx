@@ -19,8 +19,8 @@ export function AuthProvider({ children }) {
           }
         }
       } catch (error) {
-        console.error('Auth check failed:', error);
-        localStorage.removeItem('token');
+        console.error('Auth check failed (keeping token):', error?.response?.data || error.message);
+        // Do not remove token on transient errors; allow retry later
       } finally {
         setLoading(false);
       }
@@ -29,19 +29,29 @@ export function AuthProvider({ children }) {
     checkAuth();
   }, []);
 
+  const refreshUser = async () => {
+    const res = await api.get('/auth/me');
+    if (res.data?.success && res.data?.user) {
+      setUser(res.data.user);
+      return res.data.user;
+    }
+    return null;
+  };
+
   const login = async (credentials) => {
     const response = await api.post('/auth/login', credentials);
-    const { token, user } = response.data;
+    const { token } = response.data;
     localStorage.setItem('token', token);
-    setUser(user);
+    // Fetch full, fresh user payload
+    await refreshUser();
     return response.data;
   };
 
   const signup = async (userData) => {
     const response = await api.post('/auth/signup', userData);
-    const { token, user } = response.data;
+    const { token } = response.data;
     localStorage.setItem('token', token);
-    setUser(user);
+    await refreshUser();
     return response.data;
   };
 
@@ -50,11 +60,17 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const updateUser = (updatedUserData) => {
+    setUser(updatedUserData);
+  };
+
   const value = {
     user,
     login,
     signup,
     logout,
+    refreshUser,
+    updateUser,
     loading,
     isAuthenticated: !!user,
   };

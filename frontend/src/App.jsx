@@ -6,9 +6,13 @@ import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import Dashboard from './pages/Dashboard';
+import ExpertDashboard from './pages/ExpertDashboard';
+import StartupDashboard from './pages/StartupDashboard';
+import VCDashboard from './pages/VCDashboard';
 import ComponentShowcase from './pages/ComponentShowcase';
 import Home from './pages/Home';
 import About from './pages/About';
+import ProfileEdit from './pages/ProfileEdit';
 
 function App() {
   return (
@@ -26,6 +30,38 @@ function App() {
               element={
                 <ProtectedRoute>
                   <Dashboard />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/expert-dashboard" 
+              element={
+                <ProtectedRoute>
+                  <ExpertDashboard />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/startup-dashboard" 
+              element={
+                <ProtectedRoute>
+                  <StartupDashboard />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/vc-dashboard" 
+              element={
+                <ProtectedRoute>
+                  <VCDashboard />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/profile/edit" 
+              element={
+                <ProtectedRoute>
+                  <ProfileEdit />
                 </ProtectedRoute>
               } 
             />

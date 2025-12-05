@@ -17,7 +17,10 @@ function StartupDashboard() {
   });
   const [recommendedVCs, setRecommendedVCs] = useState([]);
   const [searchedExperts, setSearchedExperts] = useState([]);
+  const [recommendedExperts, setRecommendedExperts] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [lastSearch, setLastSearch] = useState({});
+  const [hasSearched, setHasSearched] = useState(false);
   const [showPitchModal, setShowPitchModal] = useState(false);
   const [pitchData, setPitchData] = useState({
     pitchDeckURL: '',
@@ -27,27 +30,127 @@ function StartupDashboard() {
 
   const handleExpertSearch = useCallback(async (searchData) => {
     setIsSearching(true);
+    setHasSearched(true);
     try {
       const response = await axios.get('/users/search-experts', {
         params: searchData
       });
       console.log('Search results:', response.data);
       if (response.data.success) {
-        setSearchedExperts(response.data.experts || []);
+        const experts = response.data.experts || [];
+        setSearchedExperts(experts);
+        setLastSearch(searchData || {});
+        
+        // Calculate and set recommended experts based on match
+        const recommended = calculateRecommendedExperts(experts);
+        setRecommendedExperts(recommended);
       }
     } catch (error) {
       console.error('Search failed:', error);
       setSearchedExperts([]);
+      setRecommendedExperts([]);
     } finally {
       setIsSearching(false);
     }
-  }, []);
+  }, [user]);
+
+  // Calculate match percentage between startup and expert
+  const calculateMatchScore = useCallback((expert) => {
+    if (!user) return 0;
+
+    let score = 0;
+    let totalFactors = 0;
+
+    // Derive required skills from last search (if provided)
+    const requiredSkills = Array.isArray(lastSearch?.skills)
+      ? lastSearch.skills
+      : lastSearch?.skills
+        ? [lastSearch.skills]
+        : [];
+
+    // Check domain match
+    if (user.domains && user.domains.length > 0 && expert.domains && expert.domains.length > 0) {
+      const domainMatches = user.domains.filter(d => expert.domains.includes(d)).length;
+      const domainScore = (domainMatches / Math.max(user.domains.length, expert.domains.length)) * 100;
+      score += domainScore;
+      totalFactors++;
+    }
+
+    // Check industry match
+    if (user.industryRelated && expert.industryType) {
+      if (user.industryRelated === expert.industryType) {
+        score += 100;
+        totalFactors++;
+      }
+    }
+
+    // Skills match: if user searched with specific skills, prioritize overlaps
+    if (expert.skills && expert.skills.length > 0) {
+      if (requiredSkills.length > 0) {
+        const overlap = expert.skills.filter(s => requiredSkills.includes(s)).length;
+        if (overlap > 0) {
+          const skillMatchScore = (overlap / requiredSkills.length) * 100;
+          score += skillMatchScore; // full weight when explicit skills provided
+          totalFactors++;
+        } else {
+          // If no overlap and skills were explicitly requested, penalize slightly
+          score += 0;
+          totalFactors++;
+        }
+      } else {
+        // No explicit skills requested: give small bonus for diverse skillset
+        const diversityScore = Math.min((expert.skills.length / 5) * 100, 100);
+        score += diversityScore * 0.5;
+        totalFactors += 0.5;
+      }
+    }
+
+    // Check expertise level preference
+    if (expert.expertiseLevel) {
+      if (expert.expertiseLevel === 'expert' || expert.expertiseLevel === 'professional') {
+        score += 100;
+        totalFactors++;
+      } else if (expert.expertiseLevel === 'student') {
+        score += 50;
+        totalFactors++;
+      }
+    }
+
+    return totalFactors > 0 ? Math.round(score / totalFactors) : 0;
+  }, [user, lastSearch]);
+
+  // Get recommended experts (all near matches)
+  const calculateRecommendedExperts = useCallback((experts) => {
+    const requiredSkills = Array.isArray(lastSearch?.skills)
+      ? lastSearch.skills
+      : lastSearch?.skills
+        ? [lastSearch.skills]
+        : [];
+
+    const expertsWithScores = experts.map(expert => ({
+      ...expert,
+      matchScore: calculateMatchScore(expert)
+    }));
+
+    // If skills were specified in search, only include experts with at least one matching skill
+    const filteredBySkills = requiredSkills.length > 0
+      ? expertsWithScores.filter(expert => Array.isArray(expert.skills) && expert.skills.some(s => requiredSkills.includes(s)))
+      : expertsWithScores;
+
+    // Dynamic threshold: lower when explicit skills are provided ("nearly matches")
+    const threshold = requiredSkills.length > 0 ? 30 : 40;
+
+    // Sort by match score and return all matches above threshold
+    return filteredBySkills
+      .filter(expert => expert.matchScore >= threshold)
+      .sort((a, b) => b.matchScore - a.matchScore)
+      ;
+  }, [calculateMatchScore, lastSearch]);
 
   useEffect(() => {
     fetchDashboardData();
-    // Initial search to show all experts
-    handleExpertSearch({});
-  }, [handleExpertSearch]);
+    // Don't auto-search on load - wait for user action
+  }, []);
 
   const fetchDashboardData = async () => {
     try {
@@ -133,7 +236,14 @@ function StartupDashboard() {
 
           {/* Profile Section */}
           <div className="mb-8">
-            <ProfileSection />
+            <div className="flex items-center justify-between">
+              <ProfileSection />
+              <Link to="/profile/edit">
+                <button className="btn-secondary">
+                  ✏️ Edit Profile
+                </button>
+              </Link>
+            </div>
           </div>
 
           {/* Funding Stats */}
@@ -171,6 +281,126 @@ function StartupDashboard() {
             />
           </div>
 
+          {/* Recommended Experts - Skills/Domain Based Matches */}
+          {!isSearching && hasSearched && recommendedExperts.length > 0 && (
+            <div className="mb-8">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
+                    🎯 Recommended Experts ({recommendedExperts.length})
+                  </h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    {Array.isArray(lastSearch?.skills) || lastSearch?.skills ? 'Based on your searched skills' : 'Based on your domains and industry'}
+                  </p>
+                </div>
+              </div>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {recommendedExperts.map((expert) => {
+                  const matchScore = expert.matchScore || 0;
+                  const getMatchColor = (score) => {
+                    if (score >= 80) return 'text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30';
+                    if (score >= 60) return 'text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30';
+                    return 'text-yellow-600 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-900/30';
+                  };
+
+                  return (
+                    <div key={expert._id} className="card bg-gradient-to-br from-white to-blue-50 dark:from-gray-800 dark:to-gray-800/50 border-2 border-[#6366F1] dark:border-[#8B5CF6] hover:scale-105 transition-transform duration-300 relative">
+                      {/* Match Score Badge */}
+                      <div className="absolute top-3 right-3">
+                        <div className={`px-3 py-1 rounded-full text-xs font-bold ${getMatchColor(matchScore)}`}>
+                          {matchScore}% Match
+                        </div>
+                      </div>
+
+                      {/* Expert Header */}
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-14 h-14 bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                          {expert.username?.[0]?.toUpperCase()}
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-bold text-gray-800 dark:text-white text-lg">{expert.username}</h4>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">{expert.email}</p>
+                        </div>
+                      </div>
+
+                      {/* Expert Details */}
+                      <div className="space-y-3 mb-4">
+                        {expert.industryType && (
+                          <div>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Industry</p>
+                            <p className="text-sm font-semibold text-gray-800 dark:text-white">{expert.industryType}</p>
+                          </div>
+                        )}
+
+                        {expert.expertiseLevel && (
+                          <div>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Expertise Level</p>
+                            <span className="inline-block px-3 py-1 bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white text-xs rounded-full font-semibold capitalize">
+                              {expert.expertiseLevel}
+                            </span>
+                          </div>
+                        )}
+
+                        {expert.domains && expert.domains.length > 0 && (
+                          <div>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Matching Domains</p>
+                            <div className="flex flex-wrap gap-1">
+                              {expert.domains.slice(0, 3).map((domain, idx) => {
+                                const isMatch = user?.domains?.includes(domain);
+                                return (
+                                  <span key={idx} className={`px-2 py-1 text-xs rounded-md font-semibold ${
+                                    isMatch 
+                                      ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 ring-2 ring-green-500' 
+                                      : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+                                  }`}>
+                                    {domain} {isMatch && '✓'}
+                                  </span>
+                                );
+                              })}
+                              {expert.domains.length > 3 && (
+                                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded-md">
+                                  +{expert.domains.length - 3}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        {expert.skills && expert.skills.length > 0 && (
+                          <div>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Top Skills</p>
+                            <div className="flex flex-wrap gap-1">
+                              {expert.skills.slice(0, 4).map((skill, idx) => (
+                                <span key={idx} className="px-2 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs rounded-md">
+                                  {skill}
+                                </span>
+                              ))}
+                              {expert.skills.length > 4 && (
+                                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded-md">
+                                  +{expert.skills.length - 4}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="flex gap-2">
+                        <button className="btn-primary flex-1 text-sm py-2">
+                          View Profile
+                        </button>
+                        <button className="btn-secondary flex-1 text-sm py-2">
+                          Contact
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Search Results - Expert Profiles */}
           {isSearching && (
             <div className="mb-8 text-center py-8">
@@ -179,7 +409,7 @@ function StartupDashboard() {
             </div>
           )}
 
-          {!isSearching && searchedExperts.length > 0 && (
+          {!isSearching && hasSearched && searchedExperts.length > 0 && (
             <div className="mb-8">
               <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">
                 Search Results ({searchedExperts.length} {searchedExperts.length === 1 ? 'expert' : 'experts'} found)
@@ -286,7 +516,7 @@ function StartupDashboard() {
             </div>
           )}
 
-          {!isSearching && searchedExperts.length === 0 && (
+          {!isSearching && hasSearched && searchedExperts.length === 0 && (
             <div className="mb-8 text-center py-8 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
               <div className="text-6xl mb-4">🔍</div>
               <p className="text-gray-600 dark:text-gray-400 text-lg font-semibold mb-2">No experts found</p>
