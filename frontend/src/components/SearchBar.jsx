@@ -6,7 +6,14 @@ function SearchBar({ placeholder = "Search...", onSearch, filters = [] }) {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    onSearch({ searchTerm, filters: selectedFilters });
+    const searchData = { searchTerm };
+    // Add non-empty filters to search data
+    Object.keys(selectedFilters).forEach(key => {
+      if (selectedFilters[key]) {
+        searchData[key] = selectedFilters[key];
+      }
+    });
+    onSearch(searchData);
   };
 
   const handleFilterChange = (filterName, value) => {
@@ -14,6 +21,26 @@ function SearchBar({ placeholder = "Search...", onSearch, filters = [] }) {
       ...prev,
       [filterName]: value
     }));
+  };
+
+  // Filter options based on filter type
+  const getFilterOptions = (filterName) => {
+    switch(filterName) {
+      case 'skills':
+        return ['React', 'Node.js', 'Python', 'Java', 'JavaScript', 'TypeScript', 'MongoDB', 'SQL', 'AWS', 'Docker'];
+      case 'domain':
+        return ['Web Development', 'Mobile Apps', 'AI/ML', 'Data Science', 'Cloud Computing', 'DevOps', 'UI/UX Design'];
+      case 'experience':
+        return ['student', 'professional', 'expert'];
+      case 'industry':
+        return ['Technology', 'Healthcare', 'Finance', 'Education', 'E-commerce'];
+      case 'stage':
+        return ['Seed', 'Series A', 'Series B', 'Series C', 'Growth'];
+      case 'location':
+        return ['Remote', 'New York', 'San Francisco', 'London', 'Bangalore'];
+      default:
+        return [];
+    }
   };
 
   return (
@@ -40,11 +67,14 @@ function SearchBar({ placeholder = "Search...", onSearch, filters = [] }) {
             {filters.map((filter) => (
               <select
                 key={filter}
+                value={selectedFilters[filter] || ''}
                 onChange={(e) => handleFilterChange(filter, e.target.value)}
-                className="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[8px] focus:outline-none focus:ring-2 focus:ring-[#6366F1] transition-colors"
+                className="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[8px] focus:outline-none focus:ring-2 focus:ring-[#6366F1] transition-colors capitalize"
               >
-                <option value="">{filter}</option>
-                {/* Add filter options dynamically based on filter type */}
+                <option value="">All {filter}</option>
+                {getFilterOptions(filter).map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
               </select>
             ))}
           </div>

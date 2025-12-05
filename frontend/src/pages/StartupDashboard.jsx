@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import ThemeToggle from '../components/ThemeToggle';
@@ -16,6 +16,8 @@ function StartupDashboard() {
     loading: true
   });
   const [recommendedVCs, setRecommendedVCs] = useState([]);
+  const [searchedExperts, setSearchedExperts] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
   const [showPitchModal, setShowPitchModal] = useState(false);
   const [pitchData, setPitchData] = useState({
     pitchDeckURL: '',
@@ -23,9 +25,29 @@ function StartupDashboard() {
     briefDescription: ''
   });
 
+  const handleExpertSearch = useCallback(async (searchData) => {
+    setIsSearching(true);
+    try {
+      const response = await axios.get('/users/search-experts', {
+        params: searchData
+      });
+      console.log('Search results:', response.data);
+      if (response.data.success) {
+        setSearchedExperts(response.data.experts || []);
+      }
+    } catch (error) {
+      console.error('Search failed:', error);
+      setSearchedExperts([]);
+    } finally {
+      setIsSearching(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchDashboardData();
-  }, []);
+    // Initial search to show all experts
+    handleExpertSearch({});
+  }, [handleExpertSearch]);
 
   const fetchDashboardData = async () => {
     try {
@@ -52,17 +74,6 @@ function StartupDashboard() {
       }
     } catch (error) {
       console.error('Failed to fetch recommended VCs:', error);
-    }
-  };
-
-  const handleExpertSearch = async (searchData) => {
-    try {
-      const response = await axios.get('/users/search-experts', {
-        params: searchData
-      });
-      console.log('Search results:', response.data);
-    } catch (error) {
-      console.error('Search failed:', error);
     }
   };
 
@@ -159,6 +170,129 @@ function StartupDashboard() {
               filters={['skills', 'domain', 'experience']}
             />
           </div>
+
+          {/* Search Results - Expert Profiles */}
+          {isSearching && (
+            <div className="mb-8 text-center py-8">
+              <div className="w-16 h-16 border-4 border-[#6366F1] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+              <p className="text-gray-600 dark:text-gray-400">Searching for experts...</p>
+            </div>
+          )}
+
+          {!isSearching && searchedExperts.length > 0 && (
+            <div className="mb-8">
+              <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">
+                Search Results ({searchedExperts.length} {searchedExperts.length === 1 ? 'expert' : 'experts'} found)
+              </h3>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {searchedExperts.map((expert) => (
+                  <div key={expert._id} className="card bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
+                    {/* Expert Header */}
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-14 h-14 bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] rounded-full flex items-center justify-center text-white font-bold text-xl">
+                        {expert.username?.[0]?.toUpperCase()}
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-bold text-gray-800 dark:text-white text-lg">{expert.username}</h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{expert.email}</p>
+                      </div>
+                    </div>
+
+                    {/* Expert Details */}
+                    <div className="space-y-3 mb-4">
+                      {expert.industryType && (
+                        <div>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Industry</p>
+                          <p className="text-sm font-semibold text-gray-800 dark:text-white">{expert.industryType}</p>
+                        </div>
+                      )}
+
+                      {expert.expertiseLevel && (
+                        <div>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Expertise Level</p>
+                          <span className="inline-block px-3 py-1 bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white text-xs rounded-full font-semibold capitalize">
+                            {expert.expertiseLevel}
+                          </span>
+                        </div>
+                      )}
+
+                      {expert.domains && expert.domains.length > 0 && (
+                        <div>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Domains</p>
+                          <div className="flex flex-wrap gap-1">
+                            {expert.domains.slice(0, 3).map((domain, idx) => (
+                              <span key={idx} className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs rounded-md">
+                                {domain}
+                              </span>
+                            ))}
+                            {expert.domains.length > 3 && (
+                              <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded-md">
+                                +{expert.domains.length - 3} more
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {expert.skills && expert.skills.length > 0 && (
+                        <div>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Skills</p>
+                          <div className="flex flex-wrap gap-1">
+                            {expert.skills.slice(0, 4).map((skill, idx) => (
+                              <span key={idx} className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs rounded-md">
+                                {skill}
+                              </span>
+                            ))}
+                            {expert.skills.length > 4 && (
+                              <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded-md">
+                                +{expert.skills.length - 4} more
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {expert.tools && expert.tools.length > 0 && (
+                        <div>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Tools</p>
+                          <div className="flex flex-wrap gap-1">
+                            {expert.tools.slice(0, 3).map((tool, idx) => (
+                              <span key={idx} className="px-2 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs rounded-md">
+                                {tool}
+                              </span>
+                            ))}
+                            {expert.tools.length > 3 && (
+                              <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded-md">
+                                +{expert.tools.length - 3} more
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex gap-2">
+                      <button className="btn-primary flex-1 text-sm py-2">
+                        View Profile
+                      </button>
+                      <button className="btn-secondary flex-1 text-sm py-2">
+                        Contact
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {!isSearching && searchedExperts.length === 0 && (
+            <div className="mb-8 text-center py-8 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+              <div className="text-6xl mb-4">🔍</div>
+              <p className="text-gray-600 dark:text-gray-400 text-lg font-semibold mb-2">No experts found</p>
+              <p className="text-gray-500 dark:text-gray-500 text-sm">Try searching with different filters or keywords</p>
+            </div>
+          )}
 
           {/* Recommended VCs */}
           <div className="mb-8">
