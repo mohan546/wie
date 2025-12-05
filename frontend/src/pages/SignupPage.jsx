@@ -16,6 +16,7 @@ function SignupPage() {
     password: '',
     confirmPassword: '',
     role: '',
+    subRole: '',
     // Expert/Student/Freelancer fields
     industryType: '',
     domains: [],
@@ -60,7 +61,13 @@ function SignupPage() {
   };
 
   const handleRoleChange = (role) => {
-    setFormData(prev => ({ ...prev, role }));
+    // role can be a string or an object { role, subRole }
+    if (typeof role === 'string') {
+      setFormData(prev => ({ ...prev, role, subRole: '' }));
+    } else if (role && typeof role === 'object') {
+      const { role: r = '', subRole = '' } = role;
+      setFormData(prev => ({ ...prev, role: r, subRole }));
+    }
     if (errors.role) {
       setErrors(prev => ({ ...prev, role: '' }));
     }
@@ -264,7 +271,8 @@ function SignupPage() {
           <form onSubmit={handleSubmit}>
             {/* Role Selector */}
             <RoleSelector 
-              selectedRole={formData.role} 
+              selectedRole={formData.role}
+              selectedSubRole={formData.subRole}
               onRoleChange={handleRoleChange}
             />
             {errors.role && <p className="text-red-500 text-sm mb-4 -mt-2">{errors.role}</p>}
