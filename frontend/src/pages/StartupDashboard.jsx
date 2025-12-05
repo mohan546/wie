@@ -1,0 +1,273 @@
+import { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { Link } from 'react-router-dom';
+import ThemeToggle from '../components/ThemeToggle';
+import ProfileSection from '../components/ProfileSection';
+import StatCard from '../components/StatCard';
+import SearchBar from '../components/SearchBar';
+import axios from '../api/axios';
+
+function StartupDashboard() {
+  const { user, logout } = useAuth();
+  const [fundingStats, setFundingStats] = useState({
+    totalFundRaised: 0,
+    rounds: 0,
+    investors: 0,
+    loading: true
+  });
+  const [recommendedVCs, setRecommendedVCs] = useState([]);
+  const [showPitchModal, setShowPitchModal] = useState(false);
+  const [pitchData, setPitchData] = useState({
+    pitchDeckURL: '',
+    amountRequested: '',
+    briefDescription: ''
+  });
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      // Fetch funding overview
+      const fundingRes = await axios.get('/funding/my-funding');
+      if (fundingRes.data.success) {
+        setFundingStats({
+          totalFundRaised: fundingRes.data.totalFundRaised || 0,
+          rounds: fundingRes.data.rounds || 0,
+          investors: fundingRes.data.investors || 0,
+          loading: false
+        });
+      }
+    } catch (error) {
+      console.error('Failed to fetch funding data:', error);
+      setFundingStats(prev => ({ ...prev, loading: false }));
+    }
+
+    try {
+      // Fetch recommended VCs
+      const vcRes = await axios.get('/vc/recommended');
+      if (vcRes.data.success) {
+        setRecommendedVCs(vcRes.data.recommendations || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch recommended VCs:', error);
+    }
+  };
+
+  const handleExpertSearch = async (searchData) => {
+    try {
+      const response = await axios.get('/users/search-experts', {
+        params: searchData
+      });
+      console.log('Search results:', response.data);
+    } catch (error) {
+      console.error('Search failed:', error);
+    }
+  };
+
+  const handleSendPitch = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await axios.post('/vc/send-pitch', pitchData);
+      if (response.data.success) {
+        alert('Pitch sent successfully!');
+        setShowPitchModal(false);
+        setPitchData({ pitchDeckURL: '', amountRequested: '', briefDescription: '' });
+      }
+    } catch (error) {
+      console.error('Failed to send pitch:', error);
+      alert('Failed to send pitch. Please try again.');
+    }
+  };
+
+  const formatCurrency = (amount) => {
+    if (amount >= 1000000) return `$${(amount / 1000000).toFixed(1)}M`;
+    if (amount >= 1000) return `$${(amount / 1000).toFixed(1)}K`;
+    return `$${amount}`;
+  };
+
+  return (
+    <div className="min-h-screen bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:to-gray-800 transition-colors duration-300">
+      {/* Header */}
+      <header className="bg-white dark:bg-gray-800 shadow-md border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
+        <div className="container mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] rounded-lg flex items-center justify-center shadow-lg">
+                <span className="text-white font-bold text-xl">C</span>
+              </div>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] bg-clip-text text-transparent">CollabSphere</h1>
+            </div>
+            <nav className="hidden md:flex items-center gap-6">
+              <Link to="/dashboard" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Dashboard</Link>
+              <Link to="/messages" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Messages</Link>
+              <Link to="/notifications" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Notifications</Link>
+              <Link to="/settings" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Settings</Link>
+            </nav>
+            <div className="flex items-center gap-4">
+              <ThemeToggle />
+              <button onClick={logout} className="btn-primary text-sm py-2 px-4">
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="container mx-auto px-6 py-8">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-8">Startup Dashboard</h2>
+
+          {/* Profile Section */}
+          <div className="mb-8">
+            <ProfileSection />
+          </div>
+
+          {/* Funding Stats */}
+          <div className="grid md:grid-cols-3 gap-6 mb-8">
+            <StatCard
+              title="Total Fund Raised"
+              value={formatCurrency(fundingStats.totalFundRaised)}
+              icon="💰"
+              gradient="bg-gradient-to-br from-[#10B981] to-[#059669]"
+              loading={fundingStats.loading}
+            />
+            <StatCard
+              title="Funding Rounds"
+              value={fundingStats.rounds}
+              icon="📈"
+              gradient="bg-gradient-to-br from-[#6366F1] to-[#8B5CF6]"
+              loading={fundingStats.loading}
+            />
+            <StatCard
+              title="Investors"
+              value={fundingStats.investors}
+              icon="🤝"
+              gradient="bg-gradient-to-br from-[#F59E0B] to-[#FBBF24]"
+              loading={fundingStats.loading}
+            />
+          </div>
+
+          {/* Search Job Seekers */}
+          <div className="mb-8">
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Search Experts & Talent</h3>
+            <SearchBar
+              placeholder="Search for experts, freelancers, and developers..."
+              onSearch={handleExpertSearch}
+              filters={['skills', 'domain', 'experience']}
+            />
+          </div>
+
+          {/* Recommended VCs */}
+          <div className="mb-8">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-2xl font-bold text-gray-800 dark:text-white">Recommended Venture Capitalists</h3>
+              <button
+                onClick={() => setShowPitchModal(true)}
+                className="btn-primary px-6"
+              >
+                Send Pitch
+              </button>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {recommendedVCs.length > 0 ? (
+                recommendedVCs.map((vc, idx) => (
+                  <div key={idx} className="card bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-12 h-12 bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] rounded-full flex items-center justify-center text-white font-bold text-lg">
+                        {vc.name?.[0]}
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-gray-800 dark:text-white">{vc.name}</h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{vc.firm}</p>
+                      </div>
+                    </div>
+                    <div className="mb-3">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                        <strong>Focus:</strong> {vc.sectors?.join(', ')}
+                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <strong>Experience:</strong> {vc.investmentExperience} years
+                      </p>
+                    </div>
+                    <button className="btn-secondary w-full text-sm">View Profile</button>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-3 text-center py-8 text-gray-500 dark:text-gray-400">
+                  No recommended VCs available. Complete your profile for better matches.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* Pitch Modal */}
+      {showPitchModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-[20px] p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">Send Pitch to VC</h3>
+            <form onSubmit={handleSendPitch}>
+              <div className="mb-4">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  Pitch Deck URL
+                </label>
+                <input
+                  type="url"
+                  value={pitchData.pitchDeckURL}
+                  onChange={(e) => setPitchData({ ...pitchData, pitchDeckURL: e.target.value })}
+                  placeholder="https://..."
+                  required
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  Amount Requested ($)
+                </label>
+                <input
+                  type="number"
+                  value={pitchData.amountRequested}
+                  onChange={(e) => setPitchData({ ...pitchData, amountRequested: e.target.value })}
+                  placeholder="500000"
+                  required
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+                />
+              </div>
+              <div className="mb-6">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  Brief Description
+                </label>
+                <textarea
+                  value={pitchData.briefDescription}
+                  onChange={(e) => setPitchData({ ...pitchData, briefDescription: e.target.value })}
+                  placeholder="Describe your startup and funding needs..."
+                  required
+                  rows="4"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+                ></textarea>
+              </div>
+              <div className="flex gap-3">
+                <button type="submit" className="btn-primary flex-1">
+                  Send Pitch
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPitchModal(false)}
+                  className="px-6 py-3 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-[10px] hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default StartupDashboard;

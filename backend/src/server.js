@@ -6,6 +6,15 @@ import connectDB from './config/db.js';
 import exampleRoutes from './routes/exampleRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import statsRoutes from './routes/statsRoutes.js';
+import projectRoutes from './routes/projectRoutes.js';
+import workRoutes from './routes/workRoutes.js';
+import gdRoutes from './routes/gdRoutes.js';
+import internshipRoutes from './routes/internshipRoutes.js';
+import volunteerRoutes from './routes/volunteerRoutes.js';
+import fundingRoutes from './routes/fundingRoutes.js';
+import vcRoutes from './routes/vcRoutes.js';
+import investmentRoutes from './routes/investmentRoutes.js';
+import startupRoutes from './routes/startupRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -26,6 +35,16 @@ app.use(cookieParser());
 app.use('/api', exampleRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/stats', statsRoutes);
+app.use('/api/projects', projectRoutes);
+app.use('/api/work', workRoutes);
+app.use('/api/gd', gdRoutes);
+app.use('/api/internships', internshipRoutes);
+app.use('/api/volunteer', volunteerRoutes);
+app.use('/api/funding', fundingRoutes);
+app.use('/api/vc', vcRoutes);
+app.use('/api/investments', investmentRoutes);
+app.use('/api/startups', startupRoutes);
+app.use('/api/users', startupRoutes); // For search-experts endpoint
 
 // Health check route
 app.get('/', (req, res) => {

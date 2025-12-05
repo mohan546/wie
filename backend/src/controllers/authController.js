@@ -101,13 +101,13 @@ export const signup = async (req, res) => {
 // @access  Public
 export const login = async (req, res) => {
   try {
-    const { email, password, role } = req.body;
+    const { email, password } = req.body;
 
     // Validate input
-    if (!email || !password || !role) {
+    if (!email || !password) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide email, password, and role',
+        message: 'Please provide email and password',
       });
     }
 
@@ -117,14 +117,6 @@ export const login = async (req, res) => {
       return res.status(401).json({
         success: false,
         message: 'Invalid credentials',
-      });
-    }
-
-    // Check if role matches
-    if (user.role !== role) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid role selected for this account',
       });
     }
 

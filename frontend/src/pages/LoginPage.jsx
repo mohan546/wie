@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import FormInput from '../components/FormInput';
-import RoleSelector from '../components/RoleSelector';
 import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 
@@ -10,8 +9,7 @@ function LoginPage() {
   const { login } = useAuth();
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    role: ''
+    password: ''
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -25,19 +23,8 @@ function LoginPage() {
     }
   };
 
-  const handleRoleChange = (role) => {
-    setFormData(prev => ({ ...prev, role }));
-    if (errors.role) {
-      setErrors(prev => ({ ...prev, role: '' }));
-    }
-  };
-
   const validateForm = () => {
     const newErrors = {};
-    
-    if (!formData.role) {
-      newErrors.role = 'Please select your role';
-    }
     
     if (!formData.email) {
       newErrors.email = 'Email is required';
@@ -97,13 +84,6 @@ function LoginPage() {
         {/* Login Form Card */}
         <div className="card bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 transition-colors duration-300">
           <form onSubmit={handleSubmit}>
-            {/* Role Selector */}
-            <RoleSelector 
-              selectedRole={formData.role} 
-              onRoleChange={handleRoleChange}
-            />
-            {errors.role && <p className="text-red-500 text-sm mb-4 -mt-2">{errors.role}</p>}
-
             {/* Email Input */}
             <FormInput
               label="Email Address"

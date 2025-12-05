@@ -41,3 +41,6 @@ export const protect = async (req, res, next) => {
     });
   }
 };
+
+// Export as authenticateToken as well for consistency
+export const authenticateToken = protect;
