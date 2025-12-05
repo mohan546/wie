@@ -5,25 +5,30 @@
 @tailwind utilities;
 
 :root {
-  /* CollabSphere Brand Colors */
-  --primary-color: #004AAD;
-  --secondary-color: #00A0E4;
-  --accent-color: #FFC235;
-  --background-color: #F4F7FA;
-  --text-color: #1A1A1A;
+  /* Modern CollabSphere Brand Colors - Vibrant & Professional */
+  --primary-color: #6366F1;      /* Vibrant Indigo */
+  --primary-dark: #4F46E5;       /* Deeper Indigo */
+  --secondary-color: #8B5CF6;    /* Purple */
+  --secondary-dark: #7C3AED;     /* Deeper Purple */
+  --accent-color: #F59E0B;       /* Amber */
+  --accent-light: #FBBF24;       /* Light Amber */
+  --success-color: #10B981;      /* Emerald */
+  --info-color: #3B82F6;         /* Blue */
+  --background-color: #F8FAFC;   /* Slate 50 */
+  --text-color: #0F172A;         /* Slate 900 */
   --white: #FFFFFF;
-  --gray-50: #F9FAFB;
-  --gray-100: #F3F4F6;
-  --gray-200: #E5E7EB;
-  --gray-300: #D1D5DB;
-  --gray-400: #9CA3AF;
-  --gray-600: #4B5563;
-  --gray-700: #374151;
-  --gray-800: #1F2937;
+  --gray-50: #F8FAFC;
+  --gray-100: #F1F5F9;
+  --gray-200: #E2E8F0;
+  --gray-300: #CBD5E1;
+  --gray-400: #94A3B8;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1E293B;
   
   /* Design Tokens */
-  --button-radius: 14px;
-  --card-radius: 20px;
+  --button-radius: 12px;
+  --card-radius: 16px;
   --input-radius: 10px;
   
   /* Typography */
@@ -54,17 +59,17 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply bg-[#004AAD] text-white font-semibold py-3 px-6 transition-all duration-300 hover:bg-[#003785] hover:shadow-lg;
+    @apply bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white font-semibold py-3 px-6 transition-all duration-300 hover:from-[#4F46E5] hover:to-[#7C3AED] hover:shadow-xl hover:scale-105;
     border-radius: var(--button-radius);
   }
   
   .btn-secondary {
-    @apply bg-[#00A0E4] text-white font-semibold py-3 px-6 transition-all duration-300 hover:bg-[#0088c7] hover:shadow-lg;
+    @apply bg-gradient-to-r from-[#3B82F6] to-[#06B6D4] text-white font-semibold py-3 px-6 transition-all duration-300 hover:from-[#2563EB] hover:to-[#0891B2] hover:shadow-xl hover:scale-105;
     border-radius: var(--button-radius);
   }
   
   .btn-accent {
-    @apply bg-[#FFC235] text-[#1A1A1A] font-semibold py-3 px-6 transition-all duration-300 hover:bg-[#f5b620] hover:shadow-lg;
+    @apply bg-gradient-to-r from-[#F59E0B] to-[#FBBF24] text-white font-semibold py-3 px-6 transition-all duration-300 hover:from-[#D97706] hover:to-[#F59E0B] hover:shadow-xl hover:scale-105;
     border-radius: var(--button-radius);
   }
   
@@ -74,7 +79,7 @@ body {
   }
   
   .input-field {
-    @apply w-full px-4 py-3 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#004AAD] focus:border-transparent transition-all;
+    @apply w-full px-4 py-3 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#6366F1] focus:border-transparent transition-all;
     border-radius: var(--input-radius);
   }
 }
