@@ -1,6 +1,17 @@
-# CollabSphere - Full Stack Boilerplate
+# CollabSphere - Full Stack Project with Authentication
 
-A modern full-stack project boilerplate with **Vite + React + TailwindCSS** frontend and **Node.js + Express + MongoDB** backend.
+A modern full-stack collaborative platform with **Vite + React + TailwindCSS** frontend and **Node.js + Express + MongoDB** backend, featuring complete JWT authentication with role-based access control.
+
+## 🎉 New: Complete Authentication System
+
+✅ **Landing Page** with About Us and Login/Signup cards  
+✅ **Role-Based Authentication** (Expert/Startup/VC)  
+✅ **Dynamic Signup Forms** with role-specific fields  
+✅ **JWT Token Authentication** with bcrypt password hashing  
+✅ **Protected Routes** with middleware  
+✅ **Modern UI** with CollabSphere brand colors  
+
+👉 **[Quick Start Guide](QUICK_START.md)** | **[Auth Documentation](AUTH_README.md)**
 
 ## 📁 Project Structure
 
@@ -231,8 +242,37 @@ Import the endpoints and test CRUD operations.
 NODE_ENV=development
 PORT=5000
 MONGODB_URI=mongodb://localhost:27017/collabsphere
-JWT_SECRET=your_jwt_secret_key_here
+JWT_SECRET=your_super_secret_jwt_key_change_this_in_production
 ```
+
+---
+
+## 🎯 Authentication System
+
+### Pages
+- **Landing Page** (`/`) - About Us, Login/Signup cards
+- **Login Page** (`/login`) - Role-based login with JWT
+- **Signup Page** (`/signup`) - Dynamic forms based on role
+- **Dashboard** (`/dashboard`) - Protected user profile page
+
+### User Roles
+
+#### 1️⃣ Industry Expert / Student / Freelancer
+Fields: Industry Type, Domains, Skills, Expertise Level, Tools
+
+#### 2️⃣ Startup / Organisation  
+Fields: Industry, Domains, Company Size
+
+#### 3️⃣ Venture Capitalist
+Fields: Investment Experience, Investment Sectors
+
+### API Endpoints
+- `POST /api/auth/signup` - Register new user
+- `POST /api/auth/login` - Login user  
+- `GET /api/auth/me` - Get current user (protected)
+- `POST /api/auth/logout` - Logout user (protected)
+
+👉 **See [AUTH_README.md](AUTH_README.md) for detailed authentication documentation**
 
 ---
 
