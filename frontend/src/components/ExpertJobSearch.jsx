@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useSocket } from '../context/SocketContext';
+import toast from '../utils/toast';
 
 const ExpertJobSearch = () => {
   const [jobs, setJobs] = useState([]);
@@ -40,7 +41,7 @@ const ExpertJobSearch = () => {
       fetchRecommendedJobs();
       
       // Show toast notification
-      showToast(payload.message || `New work: ${payload.title}`);
+      toast.info(payload.message || `New work: ${payload.title}`, 5000);
     };
     
     window.addEventListener('workPosted', handleWorkPosted);
@@ -49,24 +50,6 @@ const ExpertJobSearch = () => {
       window.removeEventListener('workPosted', handleWorkPosted);
     };
   }, []);
-  
-  const showToast = (message) => {
-    // Create toast element
-    const toast = document.createElement('div');
-    toast.className = 'fixed top-20 right-6 z-50 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center gap-3 animate-slide-in';
-    toast.innerHTML = `
-      <div class="w-3 h-3 bg-white rounded-full animate-pulse"></div>
-      <span class="font-medium">${message}</span>
-    `;
-    document.body.appendChild(toast);
-    
-    // Remove after 5 seconds
-    setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateX(400px)';
-      setTimeout(() => toast.remove(), 300);
-    }, 5000);
-  };
 
   const fetchAllJobs = async () => {
     try {
@@ -132,7 +115,7 @@ const ExpertJobSearch = () => {
     try {
       const response = await api.post(`/work/tasks/${workId}/accept`);
       if (response.data.success) {
-        alert('Work accepted successfully! Check "My Work" to view it.');
+        toast.success('Work accepted successfully! Check "My Work" to view it. 🎯');
         fetchAllJobs();
         fetchRecommendedJobs();
         fetchMyWork();
@@ -142,7 +125,7 @@ const ExpertJobSearch = () => {
       }
     } catch (error) {
       console.error('Accept work error:', error);
-      alert(error.response?.data?.message || 'Failed to accept work');
+      toast.error(error.response?.data?.message || 'Failed to accept work');
     }
   };
 
@@ -152,7 +135,7 @@ const ExpertJobSearch = () => {
       const response = await api.post(`/work/tasks/${selectedWork._id}/submit`, submissionData);
       
       if (response.data.success) {
-        alert('Work submitted successfully! The startup will review it.');
+        toast.success('Work submitted successfully! The startup will review it. ✅');
         setSubmissionData({ submissionNotes: '', submissionUrl: '' });
         setShowSubmitModal(false);
         setSelectedWork(null);
@@ -160,7 +143,7 @@ const ExpertJobSearch = () => {
       }
     } catch (error) {
       console.error('Failed to submit work:', error);
-      alert(error.response?.data?.message || 'Failed to submit work');
+      toast.error(error.response?.data?.message || 'Failed to submit work');
     }
   };
 

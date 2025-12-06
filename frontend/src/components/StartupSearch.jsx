@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
+import toast from '../utils/toast';
 
 const StartupSearch = () => {
   const [searchType, setSearchType] = useState('experts'); // 'experts' or 'vcs'
@@ -89,7 +90,7 @@ const StartupSearch = () => {
       });
 
       if (response.data.success) {
-        alert('Pitch request sent successfully!');
+        toast.success('Pitch request sent successfully! 🚀');
         setShowPitchModal(false);
         setPitchData({ pitchDeckUrl: '', amountRequested: '', briefDescription: '' });
         // Refresh pitch requests
@@ -97,7 +98,7 @@ const StartupSearch = () => {
       }
     } catch (error) {
       console.error('Send pitch error:', error);
-      alert(error.response?.data?.message || 'Failed to send pitch request');
+      toast.error(error.response?.data?.message || 'Failed to send pitch request');
     }
   };
 

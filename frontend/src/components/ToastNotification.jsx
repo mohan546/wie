@@ -23,10 +23,10 @@ const ToastNotification = () => {
 
     setToasts(prev => [...prev, newToast]);
 
-    // Auto-dismiss after 5 seconds
+    // Auto-dismiss after 6 seconds
     setTimeout(() => {
       removeToast(toastId);
-    }, 5000);
+    }, 6000);
   };
 
   const removeToast = (id) => {
@@ -56,71 +56,79 @@ const ToastNotification = () => {
         return '💰';
       case 'funding_rejected':
         return '📉';
+      case 'new_work_posted':
+        return '💼';
       default:
         return '🔔';
     }
   };
 
-  const getPriorityColor = (priority) => {
-    switch (priority) {
-      case 'high':
-        return 'border-l-red-500 bg-red-50 dark:bg-red-900/20';
-      case 'low':
-        return 'border-l-gray-400 bg-gray-50 dark:bg-gray-800';
+  const getGradientByType = (type) => {
+    switch (type) {
+      case 'pitch_request':
+      case 'new_work_posted':
+        return 'from-indigo-500 to-purple-600';
+      case 'message':
+        return 'from-blue-500 to-cyan-600';
+      case 'work_assigned':
+      case 'work_submitted':
+        return 'from-amber-500 to-orange-600';
+      case 'work_completed':
+      case 'funding_approved':
+        return 'from-emerald-500 to-green-600';
+      case 'funding_rejected':
+        return 'from-red-500 to-rose-600';
       default:
-        return 'border-l-blue-500 bg-blue-50 dark:bg-blue-900/20';
+        return 'from-gray-500 to-slate-600';
     }
   };
 
   return (
-    <div className="fixed top-20 right-4 z-50 space-y-2 max-w-sm">
+    <div className="fixed top-20 right-6 z-[9999] flex flex-col gap-3 pointer-events-none max-w-md">
       {toasts.map((toast) => (
         <div
           key={toast.id}
           onClick={() => handleToastClick(toast)}
-          className={`
-            border-l-4 rounded-lg shadow-lg p-4 cursor-pointer
-            transform transition-all duration-300 ease-in-out
-            hover:scale-105 hover:shadow-xl
-            ${getPriorityColor(toast.priority)}
-          `}
+          className="pointer-events-auto transform transition-all duration-300 ease-out hover:scale-[1.02] cursor-pointer"
           style={{
             animation: 'slideInRight 0.3s ease-out'
           }}
         >
-          <div className="flex items-start space-x-3">
-            <div className="text-2xl flex-shrink-0">
-              {getIconByType(toast.type)}
-            </div>
-            <div className="flex-1 min-w-0">
-              <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-1">
-                {toast.title}
-              </h4>
-              <p className="text-xs text-gray-700 dark:text-gray-300 line-clamp-2">
-                {toast.message}
-              </p>
-              {toast.messagePreview && (
-                <p className="text-xs text-gray-600 dark:text-gray-400 italic mt-1">
-                  "{toast.messagePreview}"
+          <div className={`bg-gradient-to-r ${getGradientByType(toast.type)} shadow-2xl rounded-[14px] p-4 backdrop-blur-sm border border-white/20`}>
+            <div className="flex items-start gap-3">
+              <div className="bg-white/20 rounded-full w-10 h-10 flex items-center justify-center flex-shrink-0">
+                <span className="text-2xl">{getIconByType(toast.type)}</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="text-white font-semibold text-sm mb-1">
+                  {toast.title}
+                </h4>
+                <p className="text-white/90 text-xs leading-relaxed line-clamp-2">
+                  {toast.message}
                 </p>
-              )}
-              {toast.sender && (
-                <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
-                  From: {toast.sender.name || toast.sender.username}
-                </p>
-              )}
+                {toast.messagePreview && (
+                  <p className="text-white/70 text-xs italic mt-1 line-clamp-1">
+                    "{toast.messagePreview}"
+                  </p>
+                )}
+                {toast.sender && (
+                  <p className="text-white/60 text-xs mt-1">
+                    From: {toast.sender.name || toast.sender.username}
+                  </p>
+                )}
+              </div>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  removeToast(toast.id);
+                }}
+                className="flex-shrink-0 text-white/80 hover:text-white transition-colors hover:bg-white/10 rounded-full p-1"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
             </div>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                removeToast(toast.id);
-              }}
-              className="flex-shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-            >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-              </svg>
-            </button>
           </div>
         </div>
       ))}
@@ -128,7 +136,7 @@ const ToastNotification = () => {
       <style>{`
         @keyframes slideInRight {
           from {
-            transform: translateX(100%);
+            transform: translateX(120%);
             opacity: 0;
           }
           to {

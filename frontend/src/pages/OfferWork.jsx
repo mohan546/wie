@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import TagInput from '../components/TagInput';
+import toast from '../utils/toast';
+import confirm from '../utils/confirm';
 
 const OfferWork = () => {
   const navigate = useNavigate();
@@ -66,7 +68,7 @@ const OfferWork = () => {
       }
     } catch (error) {
       console.error('File upload error:', error);
-      alert('Failed to upload file');
+      toast.error('Failed to upload file. Please try again.');
     } finally {
       setUploadingFile(false);
     }
@@ -80,7 +82,7 @@ const OfferWork = () => {
       const response = await api.post('/work/tasks/create', formData);
       
       if (response.data.success) {
-        alert('Work task created successfully!');
+        toast.success('Work task created successfully! 📋');
         setFormData({
           title: '',
           description: '',
@@ -94,39 +96,53 @@ const OfferWork = () => {
       }
     } catch (error) {
       console.error('Create work error:', error);
-      alert(error.response?.data?.message || 'Failed to create work task');
+      toast.error(error.response?.data?.message || 'Failed to create work task');
     } finally {
       setLoading(false);
     }
   };
 
   const handleCompleteWork = async (workId) => {
-    if (!window.confirm('Mark this work as completed?')) return;
+    const confirmed = await confirm.success(
+      'Complete Work',
+      'Are you sure you want to mark this work as completed?',
+      'Mark Complete',
+      'Cancel'
+    );
+    
+    if (!confirmed) return;
 
     try {
       const response = await api.post(`/work/tasks/${workId}/complete`);
       if (response.data.success) {
-        alert('Work marked as completed!');
+        toast.success('Work marked as completed! 🎉');
         fetchMyWorks();
       }
     } catch (error) {
       console.error('Complete work error:', error);
-      alert(error.response?.data?.message || 'Failed to complete work');
+      toast.error(error.response?.data?.message || 'Failed to complete work');
     }
   };
 
   const handleDeleteWork = async (workId) => {
-    if (!window.confirm('Delete this work task?')) return;
+    const confirmed = await confirm.danger(
+      'Delete Work',
+      'Are you sure you want to delete this work task? This action cannot be undone.',
+      'Delete',
+      'Cancel'
+    );
+    
+    if (!confirmed) return;
 
     try {
       const response = await api.delete(`/work/tasks/${workId}`);
       if (response.data.success) {
-        alert('Work deleted successfully!');
-        fetchMyWorks();
+        toast.success('Work deleted successfully!');
+        fetchMyWork();
       }
     } catch (error) {
       console.error('Delete work error:', error);
-      alert(error.response?.data?.message || 'Failed to delete work');
+      toast.error(error.response?.data?.message || 'Failed to delete work');
     }
   };
 

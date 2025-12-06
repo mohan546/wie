@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import api from '../api/axios';
+import toast from '../utils/toast';
+import prompt from '../utils/prompt';
 
 const Messages = () => {
   const { userId } = useParams();
@@ -180,15 +182,23 @@ const Messages = () => {
       }
     } catch (error) {
       console.error('Send message error:', error);
-      alert('Failed to send message');
+      toast.error('Failed to send message. Please try again.');
     }
   };
 
   const sendFundingOffer = async () => {
-    const amount = prompt('Enter funding amount ($):');
+    const amount = await prompt.number(
+      'Enter Funding Amount',
+      'Please enter the funding amount you wish to offer:',
+      'e.g., 100000'
+    );
     if (!amount) return;
 
-    const terms = prompt('Enter funding terms:');
+    const terms = await prompt.textarea(
+      'Enter Funding Terms',
+      'Please specify the terms and conditions of this funding:',
+      'e.g., Equity stake, milestones, timeline...'
+    );
     if (!terms) return;
 
     try {
@@ -210,19 +220,23 @@ const Messages = () => {
         metadata: { amount, terms }
       });
 
-      alert('Funding offer sent successfully!');
+      toast.success('Funding offer sent successfully! 💰');
       fetchMessages(activeConversation.otherUser._id);
       fetchPitchDetails(activeConversation.otherUser._id);
     } catch (error) {
       console.error('Send funding offer error:', error);
-      alert('Failed to send funding offer');
+      toast.error('Failed to send funding offer');
     }
   };
 
   const rejectPitch = async () => {
     if (!pitchDetails) return;
     
-    const reason = prompt('Reason for rejection (optional):');
+    const reason = await prompt.textarea(
+      'Reject Pitch',
+      'Please provide a reason for rejection (optional):',
+      'e.g., Not aligned with our investment strategy...'
+    );
 
     try {
       await api.put(`/pitches/${pitchDetails._id}/status`, {
@@ -230,11 +244,11 @@ const Messages = () => {
         vcResponse: reason || 'Pitch declined'
       });
 
-      alert('Pitch rejected');
+      toast.info('Pitch rejected');
       fetchPitchDetails(activeConversation.otherUser._id);
     } catch (error) {
       console.error('Reject pitch error:', error);
-      alert('Failed to reject pitch');
+      toast.error('Failed to reject pitch');
     }
   };
 

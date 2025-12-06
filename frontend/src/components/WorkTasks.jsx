@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/axios';
+import toast from '../utils/toast';
+import confirm from '../utils/confirm';
 
 const WorkTasks = ({ userRole }) => {
   const [openWorks, setOpenWorks] = useState([]);
@@ -36,17 +38,24 @@ const WorkTasks = ({ userRole }) => {
   };
 
   const handleAcceptWork = async (workId) => {
-    if (!window.confirm('Accept this work task?')) return;
+    const confirmed = await confirm.info(
+      'Accept Work',
+      'Do you want to accept this work task? You will be responsible for completing it.',
+      'Accept',
+      'Cancel'
+    );
+    
+    if (!confirmed) return;
 
     try {
       const response = await api.post(`/work/tasks/${workId}/accept`);
       if (response.data.success) {
-        alert('Work accepted successfully!');
+        toast.success('Work accepted successfully! 📋');
         fetchWorks();
       }
     } catch (error) {
       console.error('Accept work error:', error);
-      alert(error.response?.data?.message || 'Failed to accept work');
+      toast.error(error.response?.data?.message || 'Failed to accept work');
     }
   };
 
@@ -75,7 +84,7 @@ const WorkTasks = ({ userRole }) => {
       }
     } catch (error) {
       console.error('File upload error:', error);
-      alert('Failed to upload file');
+      toast.error('Failed to upload file. Please try again.');
     } finally {
       setUploadingFile(false);
     }
@@ -85,7 +94,7 @@ const WorkTasks = ({ userRole }) => {
     const data = submissionData[workId] || {};
     
     if (!data.submissionUrl && !data.submissionNotes) {
-      alert('Please provide either a file or notes for your submission');
+      toast.warning('Please provide either a file or notes for your submission');
       return;
     }
 
@@ -96,7 +105,7 @@ const WorkTasks = ({ userRole }) => {
       });
 
       if (response.data.success) {
-        alert('Work submitted successfully!');
+        toast.success('Work submitted successfully! ✅');
         setSubmissionData(prev => {
           const newData = { ...prev };
           delete newData[workId];
@@ -106,7 +115,7 @@ const WorkTasks = ({ userRole }) => {
       }
     } catch (error) {
       console.error('Submit work error:', error);
-      alert(error.response?.data?.message || 'Failed to submit work');
+      toast.error(error.response?.data?.message || 'Failed to submit work');
     }
   };
 

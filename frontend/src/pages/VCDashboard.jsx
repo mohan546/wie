@@ -9,6 +9,7 @@ import VCStartupSearch from '../components/VCStartupSearch';
 import RecommendedProfiles from '../components/RecommendedProfiles';
 import LatestFundings from '../components/LatestFundings';
 import axios from '../api/axios';
+import toast from '../utils/toast';
 
 function VCDashboard() {
   const { user, logout } = useAuth();
@@ -52,14 +53,14 @@ function VCDashboard() {
     try {
       const response = await axios.post('/funding/send-payment', fundingData);
       if (response.data.success) {
-        alert('Funding payment sent successfully!');
+        toast.success('Funding payment sent successfully! 💰');
         setShowFundingModal(false);
         setFundingData({ startupId: '', amount: '', terms: '', note: '' });
         fetchDashboardData();
       }
     } catch (error) {
       console.error('Failed to send funding:', error);
-      alert('Failed to send funding. Please try again.');
+      toast.error('Failed to send funding. Please try again.');
     }
   };
 

@@ -9,6 +9,7 @@ import NotificationDropdown from '../components/NotificationDropdown';
 import AllVCs from '../components/AllVCs';
 import UniversalSearch from '../components/UniversalSearch';
 import axios from '../api/axios';
+import toast from '../utils/toast';
 
 function StartupDashboard() {
   const { user, logout } = useAuth();
@@ -188,13 +189,13 @@ function StartupDashboard() {
     try {
       const response = await axios.post('/vc/send-pitch', pitchData);
       if (response.data.success) {
-        alert('Pitch sent successfully!');
+        toast.success('Pitch sent successfully! 🚀');
         setShowPitchModal(false);
         setPitchData({ pitchDeckURL: '', amountRequested: '', briefDescription: '' });
       }
     } catch (error) {
       console.error('Failed to send pitch:', error);
-      alert('Failed to send pitch. Please try again.');
+      toast.error('Failed to send pitch. Please try again.');
     }
   };
 
