@@ -107,4 +107,148 @@ router.post('/:id/join', authenticateToken, async (req, res) => {
   }
 });
 
+// Delete a GD room (only host can delete)
+router.delete('/:id', authenticateToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const room = await GDRoom.findById(id);
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: 'GD room not found'
+      });
+    }
+
+    // Only the host can delete the room
+    if (room.host.toString() !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: 'Only the host can delete this room'
+      });
+    }
+
+    await GDRoom.findByIdAndDelete(id);
+
+    res.json({
+      success: true,
+      message: 'GD room deleted successfully'
+    });
+  } catch (error) {
+    console.error('Delete GD room error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to delete GD room'
+    });
+  }
+});
+
+// Get a specific GD room by ID
+router.get('/:id', authenticateToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const room = await GDRoom.findById(id)
+      .populate('host', 'username email role')
+      .populate('participants', 'username email role');
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: 'GD room not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      room
+    });
+  } catch (error) {
+    console.error('Get GD room error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch GD room'
+    });
+  }
+});
+
+// Start a GD session (change status to in-progress)
+router.post('/:id/start', authenticateToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const room = await GDRoom.findById(id);
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: 'GD room not found'
+      });
+    }
+
+    // Only the host can start the session
+    if (room.host.toString() !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: 'Only the host can start the session'
+      });
+    }
+
+    room.status = 'in-progress';
+    await room.save();
+
+    res.json({
+      success: true,
+      message: 'GD session started',
+      room
+    });
+  } catch (error) {
+    console.error('Start GD session error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to start GD session'
+    });
+  }
+});
+
+// End a GD session (change status to completed)
+router.post('/:id/end', authenticateToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const room = await GDRoom.findById(id);
+
+    if (!room) {
+      return res.status(404).json({
+        success: false,
+        message: 'GD room not found'
+      });
+    }
+
+    // Only the host can end the session
+    if (room.host.toString() !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: 'Only the host can end the session'
+      });
+    }
+
+    room.status = 'completed';
+    await room.save();
+
+    res.json({
+      success: true,
+      message: 'GD session ended',
+      room
+    });
+  } catch (error) {
+    console.error('End GD session error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to end GD session'
+    });
+  }
+});
+
 export default router;

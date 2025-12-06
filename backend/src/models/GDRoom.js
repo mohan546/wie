@@ -34,6 +34,13 @@ const gdRoomSchema = new mongoose.Schema({
     enum: ['open', 'in-progress', 'completed', 'cancelled'],
     default: 'open'
   },
+  chatRoomId: {
+    type: String,
+    default: function () {
+      return new mongoose.Types.ObjectId().toString();
+    },
+    unique: true
+  },
   createdAt: {
     type: Date,
     default: Date.now

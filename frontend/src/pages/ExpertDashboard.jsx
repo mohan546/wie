@@ -13,7 +13,7 @@ import axios from '../api/axios';
 
 function ExpertDashboard() {
   const { user, logout } = useAuth();
-  
+
   const [gdRooms, setGdRooms] = useState([]);
   const [internships, setInternships] = useState([]);
 
@@ -123,18 +123,26 @@ function ExpertDashboard() {
             <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Open Group Discussions</h3>
             <div className="grid md:grid-cols-3 gap-4">
               {gdRooms.length > 0 ? (
-                gdRooms.map((room, idx) => (
-                  <div key={idx} className="card bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
+                gdRooms.map((room) => (
+                  <div key={room._id} className="card bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-12 h-12 bg-gradient-to-br from-[#F59E0B] to-[#FBBF24] rounded-full flex items-center justify-center text-white font-bold">
-                        {room.participants || 0}
+                        {room.participants?.length || 0}
                       </div>
                       <div>
                         <h4 className="font-bold text-gray-800 dark:text-white">{room.topic}</h4>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">{room.category}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                          {room.scheduledTime ? new Date(room.scheduledTime).toLocaleDateString() : 'Open'}
+                        </p>
                       </div>
                     </div>
-                    <button className="btn-secondary w-full text-sm">Join Discussion</button>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">{room.description}</p>
+                    <div className="flex gap-2">
+                      <button className="btn-secondary flex-1 text-sm">Join Chat</button>
+                      <Link to={`/gd/${room._id}/video`} className="btn-accent flex-1 text-sm text-center">
+                        📹 Join Video
+                      </Link>
+                    </div>
                   </div>
                 ))
               ) : (

@@ -32,6 +32,16 @@ function StartupDashboard() {
     briefDescription: ''
   });
 
+  // GD Room state
+  const [gdRooms, setGdRooms] = useState([]);
+  const [showCreateGDModal, setShowCreateGDModal] = useState(false);
+  const [newGDRoom, setNewGDRoom] = useState({
+    topic: '',
+    description: '',
+    maxParticipants: 10,
+    scheduledTime: ''
+  });
+
   const handleExpertSearch = useCallback(async (searchData) => {
     setIsSearching(true);
     setHasSearched(true);
@@ -44,7 +54,7 @@ function StartupDashboard() {
         const experts = response.data.experts || [];
         setSearchedExperts(experts);
         setLastSearch(searchData || {});
-        
+
         // Calculate and set recommended experts based on match
         const recommended = calculateRecommendedExperts(experts);
         setRecommendedExperts(recommended);
@@ -181,6 +191,55 @@ function StartupDashboard() {
       }
     } catch (error) {
       console.error('Failed to fetch recommended VCs:', error);
+    }
+
+    try {
+      // Fetch GD rooms hosted by this startup or open rooms
+      const gdRes = await axios.get('/gd/open-rooms');
+      if (gdRes.data.success) {
+        setGdRooms(gdRes.data.rooms || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch GD rooms:', error);
+    }
+  };
+
+  // Create a new GD room
+  const handleCreateGDRoom = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await axios.post('/gd/create', newGDRoom);
+      if (response.data.success) {
+        toast.success('Group Discussion created successfully! 🎉');
+        setShowCreateGDModal(false);
+        setNewGDRoom({ topic: '', description: '', maxParticipants: 10, scheduledTime: '' });
+        // Refresh GD rooms
+        const gdRes = await axios.get('/gd/open-rooms');
+        if (gdRes.data.success) {
+          setGdRooms(gdRes.data.rooms || []);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to create GD room:', error);
+      toast.error('Failed to create Group Discussion. Please try again.');
+    }
+  };
+
+  // Delete a GD room
+  const handleDeleteGDRoom = async (roomId) => {
+    if (!window.confirm('Are you sure you want to delete this discussion? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      const response = await axios.delete(`/gd/${roomId}`);
+      if (response.data.success) {
+        toast.success('Group Discussion deleted successfully!');
+        setGdRooms(gdRooms.filter(room => room._id !== roomId));
+      }
+    } catch (error) {
+      console.error('Failed to delete GD room:', error);
+      toast.error(error.response?.data?.message || 'Failed to delete Group Discussion.');
     }
   };
 
@@ -355,11 +414,10 @@ function StartupDashboard() {
                               {expert.domains.slice(0, 3).map((domain, idx) => {
                                 const isMatch = user?.domains?.includes(domain);
                                 return (
-                                  <span key={idx} className={`px-2 py-1 text-xs rounded-md font-semibold ${
-                                    isMatch 
-                                      ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 ring-2 ring-green-500' 
-                                      : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-                                  }`}>
+                                  <span key={idx} className={`px-2 py-1 text-xs rounded-md font-semibold ${isMatch
+                                    ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 ring-2 ring-green-500'
+                                    : 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
+                                    }`}>
                                     {domain} {isMatch && '✓'}
                                   </span>
                                 );
@@ -573,6 +631,66 @@ function StartupDashboard() {
               )}
             </div>
           </div>
+
+          {/* Host Group Discussions */}
+          <div className="mb-8">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-2xl font-bold text-gray-800 dark:text-white">📹 Group Video Discussions</h3>
+              <button
+                onClick={() => setShowCreateGDModal(true)}
+                className="btn-primary px-6 flex items-center gap-2"
+              >
+                <span className="text-lg">+</span> Host New Discussion
+              </button>
+            </div>
+            <div className="grid md:grid-cols-3 gap-4">
+              {gdRooms.length > 0 ? (
+                gdRooms.map((room) => (
+                  <div key={room._id} className="card bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-12 h-12 bg-gradient-to-br from-[#F59E0B] to-[#FBBF24] rounded-full flex items-center justify-center text-white font-bold">
+                        {room.participants?.length || 0}
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-gray-800 dark:text-white">{room.topic}</h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                          {room.host?.username === user?.username ? '👑 You are hosting' : `Host: ${room.host?.username || 'Unknown'}`}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2 line-clamp-2">{room.description}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                      📅 {room.scheduledTime ? new Date(room.scheduledTime).toLocaleString() : 'Open'}
+                    </p>
+                    <div className="flex gap-2">
+                      <Link to={`/gd/${room._id}/video`} className="btn-accent flex-1 text-sm text-center flex items-center justify-center gap-1">
+                        📹 Join Video
+                      </Link>
+                      {room.host?._id === user?.id && (
+                        <button
+                          onClick={() => handleDeleteGDRoom(room._id)}
+                          className="px-3 py-2 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors text-sm"
+                          title="Delete Discussion"
+                        >
+                          🗑️
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="col-span-3 text-center py-8 text-gray-500 dark:text-gray-400">
+                  <p className="mb-4">No group discussions yet. Be the first to host one!</p>
+                  <button
+                    onClick={() => setShowCreateGDModal(true)}
+                    className="btn-primary"
+                  >
+                    + Create Discussion
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </main>
 
@@ -628,6 +746,82 @@ function StartupDashboard() {
                 <button
                   type="button"
                   onClick={() => setShowPitchModal(false)}
+                  className="px-6 py-3 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-[10px] hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Create GD Room Modal */}
+      {showCreateGDModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-[20px] p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">📹 Host Group Discussion</h3>
+            <form onSubmit={handleCreateGDRoom}>
+              <div className="mb-4">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  Discussion Topic *
+                </label>
+                <input
+                  type="text"
+                  value={newGDRoom.topic}
+                  onChange={(e) => setNewGDRoom({ ...newGDRoom, topic: e.target.value })}
+                  placeholder="e.g., AI in Healthcare - Future Trends"
+                  required
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  Description *
+                </label>
+                <textarea
+                  value={newGDRoom.description}
+                  onChange={(e) => setNewGDRoom({ ...newGDRoom, description: e.target.value })}
+                  placeholder="What will be discussed in this session?"
+                  required
+                  rows="3"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+                ></textarea>
+              </div>
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    Max Participants
+                  </label>
+                  <input
+                    type="number"
+                    value={newGDRoom.maxParticipants}
+                    onChange={(e) => setNewGDRoom({ ...newGDRoom, maxParticipants: parseInt(e.target.value) || 10 })}
+                    min="2"
+                    max="50"
+                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    Scheduled Time *
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={newGDRoom.scheduledTime}
+                    onChange={(e) => setNewGDRoom({ ...newGDRoom, scheduledTime: e.target.value })}
+                    required
+                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+                  />
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <button type="submit" className="btn-primary flex-1">
+                  Create Discussion
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowCreateGDModal(false)}
                   className="px-6 py-3 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-[10px] hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
                 >
                   Cancel
