@@ -8,7 +8,7 @@ import NotificationDropdown from '../components/NotificationDropdown';
 import VCStartupSearch from '../components/VCStartupSearch';
 import RecommendedProfiles from '../components/RecommendedProfiles';
 import LatestFundings from '../components/LatestFundings';
-// UniversalSearch removed per request
+import UniversalSearch from '../components/UniversalSearch'; // <-- Added back from merge
 import axios from '../api/axios';
 
 function VCDashboard() {
@@ -29,10 +29,7 @@ function VCDashboard() {
   }, []);
 
   const fetchDashboardData = async () => {
-    // Investment stats fetching removed
-
     try {
-      // Fetch recommended startups
       const startupRes = await axios.get('/startups/recommended');
       if (startupRes.data.success) {
         setRecommendedStartups(startupRes.data.recommendations || []);
@@ -42,7 +39,6 @@ function VCDashboard() {
     }
 
     try {
-      // Fetch startup performance
       const perfRes = await axios.get('/startups/performance');
       if (perfRes.data.success) {
         setStartupPerformance(perfRes.data.performance || []);
@@ -52,8 +48,6 @@ function VCDashboard() {
     }
   };
 
-  // handleStartupSearch removed
-
   const handleSendFunding = async (e) => {
     e.preventDefault();
     try {
@@ -62,7 +56,7 @@ function VCDashboard() {
         alert('Funding payment sent successfully!');
         setShowFundingModal(false);
         setFundingData({ startupId: '', amount: '', terms: '', note: '' });
-        fetchDashboardData(); // Refresh stats
+        fetchDashboardData();
       }
     } catch (error) {
       console.error('Failed to send funding:', error);
@@ -84,6 +78,7 @@ function VCDashboard() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:to-gray-800 transition-colors duration-300">
+
       {/* Header */}
       <header className="bg-white dark:bg-gray-800 shadow-md border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
         <div className="container mx-auto px-6 py-4">
@@ -92,14 +87,18 @@ function VCDashboard() {
               <div className="w-10 h-10 bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] rounded-lg flex items-center justify-center shadow-lg">
                 <span className="text-white font-bold text-xl">C</span>
               </div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] bg-clip-text text-transparent">CollabSphere</h1>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] bg-clip-text text-transparent">
+                CollabSphere
+              </h1>
             </div>
+
             <nav className="hidden md:flex items-center gap-6">
-              <Link to="/dashboard" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Dashboard</Link>
-              <Link to="/messages" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Messages</Link>
-              <Link to="/notifications" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Notifications</Link>
-              <Link to="/settings" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Settings</Link>
+              <Link to="/dashboard" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium">Dashboard</Link>
+              <Link to="/messages" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium">Messages</Link>
+              <Link to="/notifications" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium">Notifications</Link>
+              <Link to="/settings" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium">Settings</Link>
             </nav>
+
             <div className="flex items-center gap-4">
               <NotificationDropdown />
               <ThemeToggle />
@@ -111,33 +110,36 @@ function VCDashboard() {
         </div>
       </header>
 
-      {/* Main Content */}
+      {/* Main */}
       <main className="container mx-auto px-6 py-8">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-8">VC Dashboard</h2>
 
-          {/* Profile Section */}
+          <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-8">
+            VC Dashboard
+          </h2>
+
+          {/* Profile */}
           <div className="mb-8">
             <div className="flex items-center justify-between">
               <ProfileSection />
               <Link to="/profile/edit">
-                <button className="btn-secondary">
-                  ✏️ Edit Profile
-                </button>
+                <button className="btn-secondary">✏️ Edit Profile</button>
               </Link>
             </div>
           </div>
 
-          {/* Investment stats removed as requested */}
-
-          {/* Latest Fundings Approved */}
+          {/* Latest Fundings */}
           <div className="mb-8">
             <LatestFundings />
           </div>
 
-          {/* Universal Search removed as requested */}
+          {/* ✅ Merged Universal Search Section */}
+          <div className="mb-8">
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Search Network</h3>
+            <UniversalSearch userRole="vc" />
+          </div>
 
-          {/* Search Startups and Pitch Requests */}
+          {/* Startup Search */}
           <div className="mb-8">
             <VCStartupSearch />
           </div>
@@ -151,17 +153,16 @@ function VCDashboard() {
           <div className="mb-8">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-2xl font-bold text-gray-800 dark:text-white">Recommended Startups</h3>
-              <button
-                onClick={() => setShowFundingModal(true)}
-                className="btn-primary px-6"
-              >
+
+              <button className="btn-primary px-6" onClick={() => setShowFundingModal(true)}>
                 Send Funding
               </button>
             </div>
+
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {recommendedStartups.length > 0 ? (
                 recommendedStartups.map((startup, idx) => (
-                  <div key={idx} className="card bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform duration-300">
+                  <div key={idx} className="card bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:scale-105 transition-transform">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-12 h-12 bg-gradient-to-br from-[#F59E0B] to-[#FBBF24] rounded-full flex items-center justify-center text-white font-bold text-lg">
                         {startup.name?.[0]}
@@ -171,15 +172,17 @@ function VCDashboard() {
                         <p className="text-xs text-gray-500 dark:text-gray-400">{startup.industry}</p>
                       </div>
                     </div>
+
                     <div className="mb-3">
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
                         <strong>Stage:</strong> {startup.stage}
                       </p>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
                         <strong>Seeking:</strong> {formatCurrency(startup.fundingTarget)}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">{startup.description}</p>
                     </div>
+
                     <button className="btn-secondary w-full text-sm">View Details</button>
                   </div>
                 ))
@@ -191,18 +194,23 @@ function VCDashboard() {
             </div>
           </div>
 
-          {/* Startup Performance View */}
+          {/* Performance */}
           <div className="mb-8">
-            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Portfolio Performance</h3>
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">
+              Portfolio Performance
+            </h3>
+
             <div className="grid gap-4">
               {startupPerformance.length > 0 ? (
                 startupPerformance.map((startup, idx) => (
                   <div key={idx} className="card bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-                    <div className="flex justify-between items-start mb-4">
+
+                    <div className="flex justify-between mb-4">
                       <div>
                         <h4 className="font-bold text-lg text-gray-800 dark:text-white">{startup.name}</h4>
                         <p className="text-sm text-gray-500 dark:text-gray-400">{startup.industry}</p>
                       </div>
+
                       <div className="text-right">
                         <p className={`text-2xl font-bold ${getPerformanceColor(startup.performanceScore)}`}>
                           {startup.performanceScore}/100
@@ -210,28 +218,35 @@ function VCDashboard() {
                         <p className="text-xs text-gray-500 dark:text-gray-400">Performance Score</p>
                       </div>
                     </div>
+
+                    {/* Stats */}
                     <div className="grid md:grid-cols-4 gap-4 mb-4">
                       <div>
                         <p className="text-xs text-gray-500 dark:text-gray-400">Revenue Growth</p>
-                        <p className="text-lg font-semibold text-gray-800 dark:text-white">{startup.revenueGrowth}%</p>
+                        <p className="text-lg font-semibold">{startup.revenueGrowth}%</p>
                       </div>
+
                       <div>
                         <p className="text-xs text-gray-500 dark:text-gray-400">User Growth</p>
-                        <p className="text-lg font-semibold text-gray-800 dark:text-white">{startup.userGrowth}%</p>
+                        <p className="text-lg font-semibold">{startup.userGrowth}%</p>
                       </div>
+
                       <div>
                         <p className="text-xs text-gray-500 dark:text-gray-400">Burn Rate</p>
-                        <p className="text-lg font-semibold text-gray-800 dark:text-white">{formatCurrency(startup.burnRate)}/mo</p>
+                        <p className="text-lg font-semibold">{formatCurrency(startup.burnRate)}/mo</p>
                       </div>
+
                       <div>
                         <p className="text-xs text-gray-500 dark:text-gray-400">Runway</p>
-                        <p className="text-lg font-semibold text-gray-800 dark:text-white">{startup.runway} mo</p>
+                        <p className="text-lg font-semibold">{startup.runway} mo</p>
                       </div>
                     </div>
+
                     <div className="flex gap-2">
                       <button className="btn-secondary flex-1 text-sm">View Full Report</button>
                       <button className="btn-primary flex-1 text-sm">Schedule Meeting</button>
                     </div>
+
                   </div>
                 ))
               ) : (
@@ -241,6 +256,7 @@ function VCDashboard() {
               )}
             </div>
           </div>
+
         </div>
       </main>
 
@@ -248,8 +264,13 @@ function VCDashboard() {
       {showFundingModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-gray-800 rounded-[20px] p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">Send Funding Payment</h3>
+
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">
+              Send Funding Payment
+            </h3>
+
             <form onSubmit={handleSendFunding}>
+
               <div className="mb-4">
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                   Startup ID
@@ -260,9 +281,10 @@ function VCDashboard() {
                   onChange={(e) => setFundingData({ ...fundingData, startupId: e.target.value })}
                   placeholder="Enter startup ID"
                   required
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-[10px]"
                 />
               </div>
+
               <div className="mb-4">
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                   Funding Amount ($)
@@ -273,9 +295,10 @@ function VCDashboard() {
                   onChange={(e) => setFundingData({ ...fundingData, amount: e.target.value })}
                   placeholder="500000"
                   required
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-[10px]"
                 />
               </div>
+
               <div className="mb-4">
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                   Terms & Conditions
@@ -283,12 +306,12 @@ function VCDashboard() {
                 <textarea
                   value={fundingData.terms}
                   onChange={(e) => setFundingData({ ...fundingData, terms: e.target.value })}
-                  placeholder="Investment terms, equity stake, milestones..."
                   required
                   rows="3"
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-[10px]"
                 ></textarea>
               </div>
+
               <div className="mb-6">
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                   Additional Notes (Optional)
@@ -296,27 +319,27 @@ function VCDashboard() {
                 <textarea
                   value={fundingData.note}
                   onChange={(e) => setFundingData({ ...fundingData, note: e.target.value })}
-                  placeholder="Any additional information..."
                   rows="2"
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#6366F1]"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-[10px]"
                 ></textarea>
               </div>
+
               <div className="flex gap-3">
-                <button type="submit" className="btn-primary flex-1">
-                  Send Funding
-                </button>
+                <button type="submit" className="btn-primary flex-1">Send Funding</button>
                 <button
                   type="button"
                   onClick={() => setShowFundingModal(false)}
-                  className="px-6 py-3 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-[10px] hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                  className="px-6 py-3 bg-gray-200 dark:bg-gray-700 rounded-[10px] hover:bg-gray-300 dark:hover:bg-gray-600"
                 >
                   Cancel
                 </button>
               </div>
+
             </form>
           </div>
         </div>
       )}
+
     </div>
   );
 }

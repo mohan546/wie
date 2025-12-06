@@ -4,16 +4,29 @@ import api from '../api/axios';
 
 const ExpertJobSearch = () => {
   const [jobs, setJobs] = useState([]);
+  const [allJobs, setAllJobs] = useState([]);
   const [recommendedJobs, setRecommendedJobs] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSkills, setSelectedSkills] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState('recommended');
+  const [activeTab, setActiveTab] = useState('all');
   const navigate = useNavigate();
 
   useEffect(() => {
+    fetchAllJobs();
     fetchRecommendedJobs();
   }, []);
+
+  const fetchAllJobs = async () => {
+    try {
+      const response = await api.get('/work/tasks/open');
+      if (response.data.success) {
+        setAllJobs(response.data.data || []);
+      }
+    } catch (error) {
+      console.error('Fetch all jobs error:', error);
+    }
+  };
 
   const fetchRecommendedJobs = async () => {
     try {
@@ -43,11 +56,22 @@ const ExpertJobSearch = () => {
             job.description.toLowerCase().includes(searchTerm.toLowerCase())
           );
         }
-      {/* Search Bar removed as requested */}
+        
+        setJobs(filteredJobs);
+      }
+    } catch (error) {
+      console.error('Search jobs error:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAcceptWork = async (workId) => {
     try {
       const response = await api.post(`/work/tasks/${workId}/accept`);
       if (response.data.success) {
         alert('Work accepted successfully! Check "My Work" to view it.');
+        fetchAllJobs();
         fetchRecommendedJobs();
         if (activeTab === 'search') {
           searchJobs();
@@ -144,6 +168,16 @@ const ExpertJobSearch = () => {
       {/* Tabs */}
       <div className="flex border-b border-gray-200 dark:border-gray-700">
         <button
+          onClick={() => setActiveTab('all')}
+          className={`px-6 py-3 font-medium transition-colors ${
+            activeTab === 'all'
+              ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+          }`}
+        >
+          All Jobs ({allJobs.length})
+        </button>
+        <button
           onClick={() => setActiveTab('recommended')}
           className={`px-6 py-3 font-medium transition-colors ${
             activeTab === 'recommended'
@@ -166,6 +200,30 @@ const ExpertJobSearch = () => {
       </div>
 
       {/* Job Listings */}
+      {activeTab === 'all' && (
+        <div>
+          <div className="mb-4">
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+              All Available Jobs
+            </h3>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              All work opportunities posted by startups
+            </p>
+          </div>
+          {allJobs.length === 0 ? (
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
+              <p className="text-gray-500 dark:text-gray-400">
+                No jobs available at the moment. Check back later!
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6">
+              {allJobs.map(renderJobCard)}
+            </div>
+          )}
+        </div>
+      )}
+
       {activeTab === 'recommended' && (
         <div>
           <div className="mb-4">
