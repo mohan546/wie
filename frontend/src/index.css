@@ -79,8 +79,12 @@ body {
   }
   
   .input-field {
-    @apply w-full px-4 py-3 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#6366F1] focus:border-transparent transition-all;
+    @apply w-full px-4 py-3 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#6366F1] focus:border-transparent transition-all bg-white text-gray-800 placeholder-gray-400;
     border-radius: var(--input-radius);
+  }
+  
+  .dark .input-field {
+    @apply bg-gray-800 text-white border-gray-600 placeholder-gray-400;
   }
 }
 
