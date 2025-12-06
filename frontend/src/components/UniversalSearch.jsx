@@ -24,19 +24,18 @@ const UniversalSearch = ({ userRole }) => {
     }
   }, [userRole]);
 
-  // Debounced search
-  useEffect(() => {
-    const delayDebounce = setTimeout(() => {
-      if (searchQuery.trim().length > 0) {
-        handleSearch();
-      } else {
-        setResults({ experts: [], startups: [], vcs: [] });
-        setTotalResults(0);
-      }
-    }, 500);
+  // Manual search on button click or Enter key
+  const handleSearchClick = () => {
+    if (searchQuery.trim().length > 0) {
+      handleSearch();
+    }
+  };
 
-    return () => clearTimeout(delayDebounce);
-  }, [searchQuery, searchType, sortBy]);
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      handleSearchClick();
+    }
+  };
 
   const handleSearch = async () => {
     setLoading(true);
@@ -270,6 +269,7 @@ const UniversalSearch = ({ userRole }) => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyPress={handleKeyPress}
               placeholder="Search by name, skills, domains, industries, interests..."
               className="w-full pl-10 pr-10 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-transparent bg-transparent text-white placeholder-gray-400"
             />
@@ -282,6 +282,14 @@ const UniversalSearch = ({ userRole }) => {
               </button>
             )}
           </div>
+          <button
+            onClick={handleSearchClick}
+            disabled={!searchQuery.trim()}
+            className="px-6 py-3 bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white rounded-lg font-medium hover:from-[#4F46E5] hover:to-[#7C3AED] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            <Search className="w-5 h-5" />
+            Search
+          </button>
           <button
             onClick={() => setShowFilters(!showFilters)}
             className={`p-3 rounded-lg border transition-colors ${
@@ -426,9 +434,16 @@ const UniversalSearch = ({ userRole }) => {
           <h3 className="text-lg font-medium text-gray-800 mb-2">
             Start searching
           </h3>
-          <p className="text-gray-600">
-            Search for experts, startups, or venture capitalists by name, skills, domains, or industries
+          <p className="text-gray-600 mb-4">
+            Search for {userRole === 'startup' ? 'venture capitalists, experts' : userRole === 'vc' ? 'startups, experts' : 'experts, startups, or venture capitalists'} by name, skills, domains, or industries
           </p>
+          {userRole === 'startup' && (
+            <div className="mt-4 p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg border border-indigo-200 dark:border-indigo-800 inline-block">
+              <p className="text-sm text-indigo-700 dark:text-indigo-300">
+                💡 <strong>Tip:</strong> You can also browse all VCs in the section below
+              </p>
+            </div>
+          )}
         </div>
       )}
     </div>

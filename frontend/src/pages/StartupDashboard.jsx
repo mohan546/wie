@@ -7,7 +7,6 @@ import ProfileSection from '../components/ProfileSection';
 import NotificationDropdown from '../components/NotificationDropdown';
 // StartupSearch removed per request
 import AllVCs from '../components/AllVCs';
-import UniversalSearch from '../components/UniversalSearch';
 import axios from '../api/axios';
 import toast from '../utils/toast';
 
@@ -26,6 +25,7 @@ function StartupDashboard() {
   const [lastSearch, setLastSearch] = useState({});
   const [hasSearched, setHasSearched] = useState(false);
   const [showPitchModal, setShowPitchModal] = useState(false);
+  const [showVCsSection, setShowVCsSection] = useState(false);
   const [pitchData, setPitchData] = useState({
     pitchDeckURL: '',
     amountRequested: '',
@@ -254,18 +254,39 @@ function StartupDashboard() {
 
           {/* Funding stats removed from Startup dashboard */}
 
-          {/* Universal Search */}
+          {/* Search for VCs Button */}
           <div className="mb-8">
-            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Search Network</h3>
-            <UniversalSearch userRole="startup" />
+            <div className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-gray-800 dark:to-gray-800 rounded-xl p-8 border border-indigo-200 dark:border-gray-700">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">
+                    Find Venture Capitalists
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-400">
+                    Discover and connect with investors for your startup
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowVCsSection(!showVCsSection)}
+                  className="px-8 py-4 bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white rounded-lg font-semibold text-lg hover:from-[#4F46E5] hover:to-[#7C3AED] transition-all shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center gap-3"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  {showVCsSection ? 'Hide VCs' : 'Search for VCs'}
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Search Job Seekers removed */}
 
           {/* Explore Venture Capitalists */}
-          <div className="mb-8">
-            <AllVCs />
-          </div>
+          {showVCsSection && (
+            <div className="mb-8">
+              <AllVCs />
+            </div>
+          )}
 
           {/* Recommended Experts - Skills/Domain Based Matches */}
           {!isSearching && hasSearched && recommendedExperts.length > 0 && (
