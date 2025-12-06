@@ -43,28 +43,7 @@ const ExpertJobSearch = () => {
             job.description.toLowerCase().includes(searchTerm.toLowerCase())
           );
         }
-        
-        // Filter by skills
-        if (selectedSkills.length > 0) {
-          filteredJobs = filteredJobs.filter(job =>
-            job.skillsRequired && job.skillsRequired.some(skill =>
-              selectedSkills.includes(skill)
-            )
-          );
-        }
-        
-        setJobs(filteredJobs);
-      }
-    } catch (error) {
-      console.error('Search jobs error:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleAcceptWork = async (workId) => {
-    if (!window.confirm('Accept this work task?')) return;
-
+      {/* Search Bar removed as requested */}
     try {
       const response = await api.post(`/work/tasks/${workId}/accept`);
       if (response.data.success) {
@@ -140,8 +119,8 @@ const ExpertJobSearch = () => {
   return (
     <div className="space-y-6">
       {/* Search Bar */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-        <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Search Jobs</h3>
+      <div className="bg-black rounded-lg shadow-lg p-6 border border-gray-700">
+        <h3 className="text-2xl font-bold text-white mb-4">Search Jobs</h3>
         <form onSubmit={searchJobs} className="space-y-4">
           <div>
             <input
@@ -149,13 +128,13 @@ const ExpertJobSearch = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by title or description..."
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+              className="w-full px-4 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-white/30 bg-transparent text-white placeholder-gray-400"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 transition-colors font-medium"
+            className="w-full px-6 py-3 bg-white text-black rounded-lg hover:opacity-95 disabled:bg-gray-400 transition-colors font-medium"
           >
             {loading ? 'Searching...' : 'Search Jobs'}
           </button>
