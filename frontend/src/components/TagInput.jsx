@@ -27,7 +27,7 @@ function TagInput({ label, name, value = [], onChange, placeholder, required = f
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
-      <div className="input-field min-h-[48px] flex flex-wrap gap-2 p-2">
+      <div className="input-field min-h-[48px] flex flex-wrap gap-2 p-2 bg-white dark:bg-gray-800">
         {value.map((tag, index) => (
           <span
             key={index}
@@ -49,7 +49,7 @@ function TagInput({ label, name, value = [], onChange, placeholder, required = f
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={value.length === 0 ? placeholder : ''}
-          className="flex-1 min-w-[120px] outline-none bg-transparent dark:text-white dark:placeholder-gray-400"
+          className="flex-1 min-w-[120px] outline-none bg-transparent text-gray-800 dark:text-white placeholder-gray-400 dark:placeholder-gray-400"
         />
       </div>
     </div>
