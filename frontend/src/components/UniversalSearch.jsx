@@ -3,7 +3,7 @@ import { Search, Filter, User, Briefcase, TrendingUp, X, Loader2 } from 'lucide-
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
-const UniversalSearch = () => {
+const UniversalSearch = ({ userRole }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('all');
   const [sortBy, setSortBy] = useState('relevance');
@@ -12,6 +12,17 @@ const UniversalSearch = () => {
   const [totalResults, setTotalResults] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
   const navigate = useNavigate();
+
+  // Set default search type based on user role
+  useEffect(() => {
+    if (userRole === 'vc') {
+      setSearchType('startups');
+    } else if (userRole === 'startup') {
+      setSearchType('vcs');
+    } else if (userRole === 'expert') {
+      setSearchType('all');
+    }
+  }, [userRole]);
 
   // Debounced search
   useEffect(() => {
@@ -293,10 +304,26 @@ const UniversalSearch = () => {
                 onChange={(e) => setSearchType(e.target.value)}
                 className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               >
-                <option value="all">All</option>
-                <option value="experts">Experts</option>
-                <option value="startups">Startups</option>
-                <option value="vcs">Venture Capitalists</option>
+                {userRole === 'vc' ? (
+                  <>
+                    <option value="startups">Startups</option>
+                    <option value="all">All</option>
+                    <option value="experts">Experts</option>
+                  </>
+                ) : userRole === 'startup' ? (
+                  <>
+                    <option value="vcs">Venture Capitalists</option>
+                    <option value="all">All</option>
+                    <option value="experts">Experts</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="all">All</option>
+                    <option value="experts">Experts</option>
+                    <option value="startups">Startups</option>
+                    <option value="vcs">Venture Capitalists</option>
+                  </>
+                )}
               </select>
             </div>
             <div>

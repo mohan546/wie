@@ -279,7 +279,7 @@ function StartupDashboard() {
           {/* Universal Search */}
           <div className="mb-8">
             <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Search Network</h3>
-            <UniversalSearch />
+            <UniversalSearch userRole="startup" />
           </div>
 
           {/* Search Job Seekers */}
