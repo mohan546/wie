@@ -5,6 +5,9 @@ import ThemeToggle from '../components/ThemeToggle';
 import ProfileSection from '../components/ProfileSection';
 import StatCard from '../components/StatCard';
 import SearchBar from '../components/SearchBar';
+import NotificationDropdown from '../components/NotificationDropdown';
+import StartupSearch from '../components/StartupSearch';
+import AllVCs from '../components/AllVCs';
 import axios from '../api/axios';
 
 function StartupDashboard() {
@@ -215,11 +218,13 @@ function StartupDashboard() {
             </div>
             <nav className="hidden md:flex items-center gap-6">
               <Link to="/dashboard" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Dashboard</Link>
+              <Link to="/offer-work" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Offer Work</Link>
               <Link to="/messages" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Messages</Link>
               <Link to="/notifications" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Notifications</Link>
               <Link to="/settings" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Settings</Link>
             </nav>
             <div className="flex items-center gap-4">
+              <NotificationDropdown />
               <ThemeToggle />
               <button onClick={logout} className="btn-primary text-sm py-2 px-4">
                 Logout
@@ -273,12 +278,12 @@ function StartupDashboard() {
 
           {/* Search Job Seekers */}
           <div className="mb-8">
-            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Search Experts & Talent</h3>
-            <SearchBar
-              placeholder="Search for experts, freelancers, and developers..."
-              onSearch={handleExpertSearch}
-              filters={['skills', 'domain', 'experience']}
-            />
+            <StartupSearch />
+          </div>
+
+          {/* Explore Venture Capitalists */}
+          <div className="mb-8">
+            <AllVCs />
           </div>
 
           {/* Recommended Experts - Skills/Domain Based Matches */}

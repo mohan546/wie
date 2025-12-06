@@ -5,6 +5,10 @@ import ThemeToggle from '../components/ThemeToggle';
 import ProfileSection from '../components/ProfileSection';
 import StatCard from '../components/StatCard';
 import SearchBar from '../components/SearchBar';
+import WorkTasks from '../components/WorkTasks';
+import NotificationDropdown from '../components/NotificationDropdown';
+import ExpertJobSearch from '../components/ExpertJobSearch';
+import RecommendedProfiles from '../components/RecommendedProfiles';
 import axios from '../api/axios';
 
 function ExpertDashboard() {
@@ -18,6 +22,7 @@ function ExpertDashboard() {
   const [recommendedWork, setRecommendedWork] = useState([]);
   const [gdRooms, setGdRooms] = useState([]);
   const [internships, setInternships] = useState([]);
+  const [showWorkTasks, setShowWorkTasks] = useState(false);
 
   useEffect(() => {
     fetchDashboardData();
@@ -105,6 +110,7 @@ function ExpertDashboard() {
               <Link to="/settings" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Settings</Link>
             </nav>
             <div className="flex items-center gap-4">
+              <NotificationDropdown />
               <ThemeToggle />
               <button onClick={logout} className="btn-primary text-sm py-2 px-4">
                 Logout
@@ -156,14 +162,14 @@ function ExpertDashboard() {
             />
           </div>
 
-          {/* Search New Work */}
+          {/* Job Search and Recommendations */}
           <div className="mb-8">
-            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Search New Work</h3>
-            <SearchBar
-              placeholder="Search for projects, gigs, and opportunities..."
-              onSearch={handleWorkSearch}
-              filters={['industry', 'domain', 'skills', 'location']}
-            />
+            <ExpertJobSearch />
+          </div>
+
+          {/* Recommended Profiles */}
+          <div className="mb-8">
+            <RecommendedProfiles userRole={user?.role} />
           </div>
 
           {/* Recommended Work */}

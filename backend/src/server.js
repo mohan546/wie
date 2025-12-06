@@ -2,7 +2,15 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
+import { createServer } from 'http';
 import connectDB from './config/db.js';
+import { initializeSocket } from './config/socket.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 import exampleRoutes from './routes/exampleRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import statsRoutes from './routes/statsRoutes.js';
@@ -16,6 +24,10 @@ import vcRoutes from './routes/vcRoutes.js';
 import investmentRoutes from './routes/investmentRoutes.js';
 import startupRoutes from './routes/startupRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
+import messageRoutes from './routes/messageRoutes.js';
+import pitchRoutes from './routes/pitchRoutes.js';
+import recommendationRoutes from './routes/recommendationRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -32,6 +44,9 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+// Serve uploaded files
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
 // Routes
 app.use('/api', exampleRoutes);
 app.use('/api/auth', authRoutes);
@@ -46,6 +61,10 @@ app.use('/api/vc', vcRoutes);
 app.use('/api/investments', investmentRoutes);
 app.use('/api/startups', startupRoutes);
 app.use('/api/users', userRoutes); // User profile routes
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/pitches', pitchRoutes);
+app.use('/api/recommendations', recommendationRoutes);
 
 // Health check route
 app.get('/', (req, res) => {
@@ -68,7 +87,13 @@ app.use((req, res) => {
 
 // Start server
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
+const httpServer = createServer(app);
+
+// Initialize Socket.IO
+initializeSocket(httpServer);
+
+httpServer.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📍 http://localhost:${PORT}`);
+  console.log(`🔌 WebSocket server ready`);
 });

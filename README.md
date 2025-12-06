@@ -1,17 +1,19 @@
 # CollabSphere - Full Stack Project with Authentication
 
-A modern full-stack collaborative platform with **Vite + React + TailwindCSS** frontend and **Node.js + Express + MongoDB** backend, featuring complete JWT authentication with role-based access control.
+A modern full-stack collaborative platform with **Vite + React + TailwindCSS** frontend and **Node.js + Express + MongoDB** backend, featuring complete JWT authentication with role-based access control and **real-time WebSocket notifications**.
 
-## 🎉 New: Complete Authentication System
+## 🎉 Latest Features
 
 ✅ **Landing Page** with About Us and Login/Signup cards  
 ✅ **Role-Based Authentication** (Expert/Startup/VC)  
 ✅ **Dynamic Signup Forms** with role-specific fields  
 ✅ **JWT Token Authentication** with bcrypt password hashing  
 ✅ **Protected Routes** with middleware  
+✅ **Real-Time Notifications** with Socket.IO  
+✅ **Toast Pop-ups** with sound alerts  
 ✅ **Modern UI** with CollabSphere brand colors  
 
-👉 **[Quick Start Guide](QUICK_START.md)** | **[Auth Documentation](AUTH_README.md)**
+👉 **[Quick Start Guide](QUICK_START.md)** | **[Auth Documentation](AUTH_README.md)** | **[Real-Time Notifications](REAL_TIME_NOTIFICATIONS.md)**
 
 ## 📁 Project Structure
 

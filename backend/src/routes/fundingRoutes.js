@@ -1,8 +1,21 @@
 import express from 'express';
 import { authenticateToken } from '../middleware/authMiddleware.js';
+import { protect } from '../middleware/authMiddleware.js';
 import Funding from '../models/Funding.js';
+import {
+  getLatestFundings,
+  getAllFundings,
+  createFunding,
+  getFundingById
+} from '../controllers/fundingController.js';
 
 const router = express.Router();
+
+// New controller-based routes
+router.get('/latest', protect, getLatestFundings);
+router.get('/all', protect, getAllFundings);
+router.post('/create', protect, createFunding);
+router.get('/details/:id', protect, getFundingById);
 
 // Get user's funding overview (for startups)
 router.get('/my-funding', authenticateToken, async (req, res) => {
@@ -37,22 +50,39 @@ router.get('/my-funding', authenticateToken, async (req, res) => {
 // Send funding payment (for VCs)
 router.post('/send-payment', authenticateToken, async (req, res) => {
   try {
-    const { startupId, amount, terms, note } = req.body;
+    const { startupId, amount, terms, note, stage, equity, valuation } = req.body;
 
     const newFunding = new Funding({
       investor: req.user.id,
+      vcId: req.user.id,
       startup: startupId,
+      startupId: startupId,
       amount,
       terms,
       note,
-      status: 'pending'
+      stage: stage || 'Seed',
+      equity,
+      valuation,
+      status: 'approved', // Changed from 'pending' to 'approved'
+      approvedAt: new Date()
     });
 
     await newFunding.save();
 
+    // Emit socket event for real-time update
+    const io = req.app.get('io');
+    if (io) {
+      io.to(req.user.id).emit('funding_approved', {
+        fundingId: newFunding._id,
+        startupId,
+        amount,
+        stage: stage || 'Seed'
+      });
+    }
+
     res.status(201).json({
       success: true,
-      message: 'Funding payment initiated successfully',
+      message: 'Funding payment approved successfully',
       funding: newFunding
     });
   } catch (error) {

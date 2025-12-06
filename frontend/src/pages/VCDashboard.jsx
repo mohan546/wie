@@ -5,6 +5,10 @@ import ThemeToggle from '../components/ThemeToggle';
 import ProfileSection from '../components/ProfileSection';
 import StatCard from '../components/StatCard';
 import SearchBar from '../components/SearchBar';
+import NotificationDropdown from '../components/NotificationDropdown';
+import VCStartupSearch from '../components/VCStartupSearch';
+import RecommendedProfiles from '../components/RecommendedProfiles';
+import LatestFundings from '../components/LatestFundings';
 import axios from '../api/axios';
 
 function VCDashboard() {
@@ -125,6 +129,7 @@ function VCDashboard() {
               <Link to="/settings" className="text-gray-700 dark:text-gray-300 hover:text-[#6366F1] dark:hover:text-[#8B5CF6] font-medium transition-colors">Settings</Link>
             </nav>
             <div className="flex items-center gap-4">
+              <NotificationDropdown />
               <ThemeToggle />
               <button onClick={logout} className="btn-primary text-sm py-2 px-4">
                 Logout
@@ -176,14 +181,19 @@ function VCDashboard() {
             />
           </div>
 
-          {/* Search Startups */}
+          {/* Latest Fundings Approved */}
           <div className="mb-8">
-            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Search Startups</h3>
-            <SearchBar
-              placeholder="Search for startups by industry, stage, or location..."
-              onSearch={handleStartupSearch}
-              filters={['industry', 'stage', 'location']}
-            />
+            <LatestFundings />
+          </div>
+
+          {/* Search Startups and Pitch Requests */}
+          <div className="mb-8">
+            <VCStartupSearch />
+          </div>
+
+          {/* Recommended Profiles */}
+          <div className="mb-8">
+            <RecommendedProfiles userRole={user?.role} />
           </div>
 
           {/* Recommended Startups */}

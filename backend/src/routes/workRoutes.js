@@ -2,6 +2,18 @@ import express from 'express';
 import { authenticateToken } from '../middleware/authMiddleware.js';
 import WorkOpportunity from '../models/WorkOpportunity.js';
 import User from '../models/User.js';
+import {
+  createWork,
+  getAllOpenWorks,
+  getMyWorks,
+  getAssignedWorks,
+  acceptWork,
+  submitWork,
+  completeWork,
+  deleteWork
+} from '../controllers/workController.js';
+import { protect } from '../middleware/authMiddleware.js';
+import { upload } from '../middleware/uploadMiddleware.js';
 
 const router = express.Router();
 
@@ -142,5 +154,52 @@ router.post('/:id/apply', authenticateToken, async (req, res) => {
     });
   }
 });
+
+// NEW WORK TASK ROUTES
+// Upload file
+router.post('/tasks/upload', protect, upload.single('file'), (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'No file uploaded'
+      });
+    }
+    
+    res.json({
+      success: true,
+      fileUrl: `/uploads/${req.file.filename}`
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'File upload failed'
+    });
+  }
+});
+
+// Create work task (startup only)
+router.post('/tasks/create', protect, createWork);
+
+// Get all open work tasks (available for experts, students, freelancers)
+router.get('/tasks/open', protect, getAllOpenWorks);
+
+// Get work tasks created by logged-in startup
+router.get('/tasks/my-works', protect, getMyWorks);
+
+// Get work tasks assigned to logged-in user
+router.get('/tasks/assigned', protect, getAssignedWorks);
+
+// Accept a work task
+router.post('/tasks/:id/accept', protect, acceptWork);
+
+// Submit work completion
+router.post('/tasks/:id/submit', protect, submitWork);
+
+// Mark work as completed
+router.post('/tasks/:id/complete', protect, completeWork);
+
+// Delete work task
+router.delete('/tasks/:id', protect, deleteWork);
 
 export default router;
