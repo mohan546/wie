@@ -32,7 +32,21 @@ function SignupPage() {
 
     // VC fields
     investmentExperience: '',
-    investmentSectors: []
+    investmentSectors: [],
+    
+    // Verification fields
+    companyId: '',
+    idCardImage: null,
+    collegeId: '',
+    studentIdPhoto: null,
+    cinNumber: '',
+    startupIndiaCertificate: null
+  });
+  
+  const [filePreviews, setFilePreviews] = useState({
+    idCardImage: '',
+    studentIdPhoto: '',
+    startupIndiaCertificate: ''
   });
 
   const [errors, setErrors] = useState({});
@@ -136,6 +150,26 @@ function SignupPage() {
       setErrors(prev => ({ ...prev, [name]: '' }));
     }
   };
+  
+  // ---------- File Upload Handler ----------
+  const handleFileChange = (e) => {
+    const { name, files } = e.target;
+    if (files && files[0]) {
+      const file = files[0];
+      setFormData(prev => ({ ...prev, [name]: file }));
+      
+      // Create preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFilePreviews(prev => ({ ...prev, [name]: file.name }));
+      };
+      reader.readAsDataURL(file);
+      
+      if (errors[name]) {
+        setErrors(prev => ({ ...prev, [name]: '' }));
+      }
+    }
+  };
 
   // ---------- Role Handler ----------
   const handleRoleChange = (role) => {
@@ -178,12 +212,28 @@ function SignupPage() {
       if (formData.domains.length === 0) newErrors.domains = 'Select at least one domain';
       if (formData.skills.length === 0) newErrors.skills = 'Add at least one skill';
       if (!formData.expertiseLevel) newErrors.expertiseLevel = 'Expertise level is required';
+      
+      // Verification validation
+      if (formData.subRole === 'Student') {
+        if (!formData.collegeId) newErrors.collegeId = 'College ID is required';
+        if (!formData.studentIdPhoto) newErrors.studentIdPhoto = 'Student ID photo is required';
+      } else if (formData.subRole === 'Professional' || formData.subRole === 'Freelancer') {
+        if (!formData.companyId) newErrors.companyId = 'Company/Professional ID is required';
+        if (!formData.idCardImage) newErrors.idCardImage = 'ID card image is required';
+      }
     }
 
     if (formData.role === 'startup') {
       if (!formData.industryRelated) newErrors.industryRelated = 'Industry is required';
       if (formData.domains.length === 0) newErrors.domains = 'Select at least one domain';
       if (!formData.companySize) newErrors.companySize = 'Company size is required';
+      
+      // Verification validation
+      if (formData.subRole === 'Industry') {
+        if (!formData.cinNumber) newErrors.cinNumber = 'CIN number is required';
+      } else {
+        if (!formData.startupIndiaCertificate) newErrors.startupIndiaCertificate = 'Startup India certificate is required';
+      }
     }
 
     if (formData.role === 'vc') {
@@ -202,7 +252,33 @@ function SignupPage() {
 
     setIsLoading(true);
     try {
-      await signup(formData);
+      // Create FormData for file uploads
+      const submitData = new FormData();
+      
+      // Add all text fields
+      Object.keys(formData).forEach(key => {
+        if (formData[key] !== null && formData[key] !== '' && 
+            !['idCardImage', 'studentIdPhoto', 'startupIndiaCertificate'].includes(key)) {
+          if (Array.isArray(formData[key])) {
+            submitData.append(key, JSON.stringify(formData[key]));
+          } else {
+            submitData.append(key, formData[key]);
+          }
+        }
+      });
+      
+      // Add files
+      if (formData.idCardImage) {
+        submitData.append('idCardImage', formData.idCardImage);
+      }
+      if (formData.studentIdPhoto) {
+        submitData.append('studentIdPhoto', formData.studentIdPhoto);
+      }
+      if (formData.startupIndiaCertificate) {
+        submitData.append('startupIndiaCertificate', formData.startupIndiaCertificate);
+      }
+      
+      await signup(submitData);
       navigate('/dashboard');
     } catch (error) {
       setErrors({ submit: error.response?.data?.message || 'Signup failed. Please try again.' });
@@ -260,6 +336,102 @@ function SignupPage() {
               onChange={handleChange}
               placeholder="Add tools you're proficient with..."
             />
+            
+            {/* Verification Fields for Experts */}
+            <div className="mt-6 pt-6 border-t border-indigo-100">
+              <h4 className="text-md font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="w-6 h-6 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 text-sm">🔐</span>
+                Verification Documents
+              </h4>
+              
+              {formData.subRole === 'Student' ? (
+                <>
+                  <FormInput
+                    label="College ID Number"
+                    type="text"
+                    name="collegeId"
+                    value={formData.collegeId}
+                    onChange={handleChange}
+                    placeholder="Enter your college ID number"
+                    required
+                    error={errors.collegeId}
+                  />
+                  
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Student ID Photo <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="file"
+                        name="studentIdPhoto"
+                        accept="image/*,.pdf"
+                        onChange={handleFileChange}
+                        className="hidden"
+                        id="studentIdPhoto"
+                        required
+                      />
+                      <label
+                        htmlFor="studentIdPhoto"
+                        className="flex items-center justify-center w-full px-4 py-3 border-2 border-dashed border-indigo-300 rounded-[10px] cursor-pointer hover:border-indigo-500 transition-colors bg-indigo-50 hover:bg-indigo-100"
+                      >
+                        <div className="text-center">
+                          <span className="text-2xl">📸</span>
+                          <p className="mt-1 text-sm text-gray-600">
+                            {filePreviews.studentIdPhoto || 'Upload Student ID Photo'}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-1">PNG, JPG, PDF (Max 10MB)</p>
+                        </div>
+                      </label>
+                    </div>
+                    {errors.studentIdPhoto && <p className="text-red-500 text-sm mt-1">{errors.studentIdPhoto}</p>}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <FormInput
+                    label="Company/Professional ID"
+                    type="text"
+                    name="companyId"
+                    value={formData.companyId}
+                    onChange={handleChange}
+                    placeholder="Enter your company or professional ID"
+                    required
+                    error={errors.companyId}
+                  />
+                  
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      ID Card Image <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="file"
+                        name="idCardImage"
+                        accept="image/*,.pdf"
+                        onChange={handleFileChange}
+                        className="hidden"
+                        id="idCardImage"
+                        required
+                      />
+                      <label
+                        htmlFor="idCardImage"
+                        className="flex items-center justify-center w-full px-4 py-3 border-2 border-dashed border-indigo-300 rounded-[10px] cursor-pointer hover:border-indigo-500 transition-colors bg-indigo-50 hover:bg-indigo-100"
+                      >
+                        <div className="text-center">
+                          <span className="text-2xl">🪪</span>
+                          <p className="mt-1 text-sm text-gray-600">
+                            {filePreviews.idCardImage || 'Upload ID Card Image'}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-1">PNG, JPG, PDF (Max 10MB)</p>
+                        </div>
+                      </label>
+                    </div>
+                    {errors.idCardImage && <p className="text-red-500 text-sm mt-1">{errors.idCardImage}</p>}
+                  </div>
+                </>
+              )}
+            </div>
           </>
         );
 
@@ -292,6 +464,57 @@ function SignupPage() {
               onChange={handleChange}
               required
             />
+            
+            {/* Verification Fields for Startups */}
+            <div className="mt-6 pt-6 border-t border-indigo-100">
+              <h4 className="text-md font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="w-6 h-6 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 text-sm">🔐</span>
+                Verification Documents
+              </h4>
+              
+              {formData.subRole === 'Industry' ? (
+                <FormInput
+                  label="CIN Number (Corporate Identification Number)"
+                  type="text"
+                  name="cinNumber"
+                  value={formData.cinNumber}
+                  onChange={handleChange}
+                  placeholder="Enter your company CIN number"
+                  required
+                  error={errors.cinNumber}
+                />
+              ) : (
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Startup India Certificate <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="file"
+                      name="startupIndiaCertificate"
+                      accept="image/*,.pdf"
+                      onChange={handleFileChange}
+                      className="hidden"
+                      id="startupIndiaCertificate"
+                      required
+                    />
+                    <label
+                      htmlFor="startupIndiaCertificate"
+                      className="flex items-center justify-center w-full px-4 py-3 border-2 border-dashed border-indigo-300 rounded-[10px] cursor-pointer hover:border-indigo-500 transition-colors bg-indigo-50 hover:bg-indigo-100"
+                    >
+                      <div className="text-center">
+                        <span className="text-2xl">📜</span>
+                        <p className="mt-1 text-sm text-gray-600">
+                          {filePreviews.startupIndiaCertificate || 'Upload Startup India Certificate'}
+                        </p>
+                        <p className="text-xs text-gray-500 mt-1">PNG, JPG, PDF (Max 10MB)</p>
+                      </div>
+                    </label>
+                  </div>
+                  {errors.startupIndiaCertificate && <p className="text-red-500 text-sm mt-1">{errors.startupIndiaCertificate}</p>}
+                </div>
+              )}
+            </div>
           </>
         );
 

@@ -16,11 +16,12 @@ const generateToken = (id, role, email) => {
 // @access  Public
 export const signup = async (req, res) => {
   try {
-    const { 
+    let { 
       username, 
       email, 
       password, 
       role,
+      subRole,
       // Expert fields
       industryType,
       domains,
@@ -32,8 +33,22 @@ export const signup = async (req, res) => {
       companySize,
       // VC fields
       investmentExperience,
-      investmentSectors
+      investmentSectors,
+      // Verification fields
+      companyId,
+      collegeId,
+      cinNumber
     } = req.body;
+    
+    // Parse JSON strings from FormData
+    try {
+      if (typeof domains === 'string') domains = JSON.parse(domains);
+      if (typeof skills === 'string') skills = JSON.parse(skills);
+      if (typeof tools === 'string') tools = JSON.parse(tools);
+      if (typeof investmentSectors === 'string') investmentSectors = JSON.parse(investmentSectors);
+    } catch (parseError) {
+      console.error('Error parsing arrays:', parseError);
+    }
 
     // Check if user already exists
     const userExists = await User.findOne({ $or: [{ email }, { username }] });
@@ -65,14 +80,41 @@ export const signup = async (req, res) => {
       userData.skills = skills || [];
       userData.expertiseLevel = expertiseLevel;
       userData.tools = tools || [];
+      
+      // Add verification fields for experts
+      if (subRole === 'Student') {
+        userData.collegeId = collegeId;
+        if (req.files && req.files.studentIdPhoto) {
+          userData.studentIdPhoto = req.files.studentIdPhoto[0].path;
+        }
+      } else {
+        // For Professional/Freelancer
+        userData.companyId = companyId;
+        if (req.files && req.files.idCardImage) {
+          userData.idCardImage = req.files.idCardImage[0].path;
+        }
+      }
     } else if (role === 'startup') {
       userData.industryRelated = industryRelated;
       userData.domains = domains || [];
       userData.companySize = companySize;
+      
+      // Add verification fields for startups
+      if (req.files && req.files.startupIndiaCertificate) {
+        userData.startupIndiaCertificate = req.files.startupIndiaCertificate[0].path;
+      }
+      
+      // Check if it's an organization (industry) and add CIN
+      if (subRole === 'Industry') {
+        userData.cinNumber = cinNumber;
+      }
     } else if (role === 'vc') {
       userData.investmentExperience = investmentExperience;
       userData.investmentSectors = investmentSectors || [];
     }
+    
+    // Set verification status to pending
+    userData.verificationStatus = 'pending';
 
     // Create user
     const user = await User.create(userData);

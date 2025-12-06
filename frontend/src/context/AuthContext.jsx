@@ -48,7 +48,14 @@ export function AuthProvider({ children }) {
   };
 
   const signup = async (userData) => {
-    const response = await api.post('/auth/signup', userData);
+    // Check if userData is FormData or regular object
+    const config = userData instanceof FormData ? {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    } : {};
+    
+    const response = await api.post('/auth/signup', userData, config);
     const { token } = response.data;
     localStorage.setItem('token', token);
     await refreshUser();

@@ -74,6 +74,39 @@ const userSchema = new mongoose.Schema(
       default: [],
     },
     
+    // Verification Fields
+    verificationStatus: {
+      type: String,
+      enum: ['pending', 'verified', 'rejected'],
+      default: 'pending',
+    },
+    
+    // Expert/Professional/Freelancer verification
+    companyId: {
+      type: String,
+    },
+    idCardImage: {
+      type: String, // Store file path
+    },
+    
+    // Student verification
+    collegeId: {
+      type: String,
+    },
+    studentIdPhoto: {
+      type: String, // Store file path
+    },
+    
+    // Industry/Organization verification
+    cinNumber: {
+      type: String, // Indian CIN number
+    },
+    
+    // Startup verification
+    startupIndiaCertificate: {
+      type: String, // Store file path
+    },
+    
     isActive: {
       type: Boolean,
       default: true,
