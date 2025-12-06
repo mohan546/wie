@@ -5,7 +5,7 @@ import ThemeToggle from '../components/ThemeToggle';
 import ProfileSection from '../components/ProfileSection';
 import StatCard from '../components/StatCard';
 import NotificationDropdown from '../components/NotificationDropdown';
-import StartupSearch from '../components/StartupSearch';
+// StartupSearch removed per request
 import AllVCs from '../components/AllVCs';
 import UniversalSearch from '../components/UniversalSearch';
 import axios from '../api/axios';
@@ -282,10 +282,7 @@ function StartupDashboard() {
             <UniversalSearch />
           </div>
 
-          {/* Search Job Seekers */}
-          <div className="mb-8">
-            <StartupSearch />
-          </div>
+          {/* Search Job Seekers removed */}
 
           {/* Explore Venture Capitalists */}
           <div className="mb-8">

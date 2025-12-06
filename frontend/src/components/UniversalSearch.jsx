@@ -254,7 +254,7 @@ const UniversalSearch = () => {
       <div className="bg-black rounded-lg shadow-md border border-gray-700 p-4">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-300" />
             <input
               type="text"
               value={searchQuery}
@@ -285,13 +285,13 @@ const UniversalSearch = () => {
 
         {/* Filters */}
         {showFilters && (
-          <div className="flex flex-wrap gap-4 mt-4 pt-4 border-t border-gray-200">
+          <div className="flex flex-wrap gap-4 mt-4 pt-4 border-t border-gray-700">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Search By</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Search By</label>
               <select
                 value={searchType}
                 onChange={(e) => setSearchType(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="px-4 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-transparent bg-transparent text-white"
               >
                 <option value="all">All</option>
                 <option value="experts">Experts</option>
@@ -300,11 +300,11 @@ const UniversalSearch = () => {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Sort By</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Sort By</label>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                className="px-4 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-transparent bg-transparent text-white"
               >
                 <option value="relevance">Relevance</option>
                 <option value="latest">Latest</option>
@@ -316,7 +316,7 @@ const UniversalSearch = () => {
 
         {/* Results Count */}
         {searchQuery && (
-          <div className="mt-3 text-sm text-gray-600">
+          <div className="mt-3 text-sm text-gray-300">
             {loading ? (
               <span className="flex items-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin" />

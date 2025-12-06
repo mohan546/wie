@@ -3,22 +3,17 @@ import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import ThemeToggle from '../components/ThemeToggle';
 import ProfileSection from '../components/ProfileSection';
-import StatCard from '../components/StatCard';
+// Stat cards removed per request
 import NotificationDropdown from '../components/NotificationDropdown';
 import VCStartupSearch from '../components/VCStartupSearch';
 import RecommendedProfiles from '../components/RecommendedProfiles';
 import LatestFundings from '../components/LatestFundings';
-import UniversalSearch from '../components/UniversalSearch';
+// UniversalSearch removed per request
 import axios from '../api/axios';
 
 function VCDashboard() {
   const { user, logout } = useAuth();
-  const [investmentStats, setInvestmentStats] = useState({
-    totalInvested: 0,
-    activeInvestments: 0,
-    portfolioStartups: 0,
-    loading: true
-  });
+  
   const [recommendedStartups, setRecommendedStartups] = useState([]);
   const [startupPerformance, setStartupPerformance] = useState([]);
   const [showFundingModal, setShowFundingModal] = useState(false);
@@ -34,21 +29,7 @@ function VCDashboard() {
   }, []);
 
   const fetchDashboardData = async () => {
-    try {
-      // Fetch investment overview
-      const investRes = await axios.get('/investments/overview');
-      if (investRes.data.success) {
-        setInvestmentStats({
-          totalInvested: investRes.data.totalInvested || 0,
-          activeInvestments: investRes.data.activeInvestments || 0,
-          portfolioStartups: investRes.data.portfolioStartups || 0,
-          loading: false
-        });
-      }
-    } catch (error) {
-      console.error('Failed to fetch investment data:', error);
-      setInvestmentStats(prev => ({ ...prev, loading: false }));
-    }
+    // Investment stats fetching removed
 
     try {
       // Fetch recommended startups
@@ -71,16 +52,7 @@ function VCDashboard() {
     }
   };
 
-  const handleStartupSearch = async (searchData) => {
-    try {
-      const response = await axios.get('/startups/search', {
-        params: searchData
-      });
-      console.log('Search results:', response.data);
-    } catch (error) {
-      console.error('Search failed:', error);
-    }
-  };
+  // handleStartupSearch removed
 
   const handleSendFunding = async (e) => {
     e.preventDefault();
@@ -156,41 +128,14 @@ function VCDashboard() {
             </div>
           </div>
 
-          {/* Investment Stats */}
-          <div className="grid md:grid-cols-3 gap-6 mb-8">
-            <StatCard
-              title="Total Invested"
-              value={formatCurrency(investmentStats.totalInvested)}
-              icon="💼"
-              gradient="bg-gradient-to-br from-[#6366F1] to-[#8B5CF6]"
-              loading={investmentStats.loading}
-            />
-            <StatCard
-              title="Active Investments"
-              value={investmentStats.activeInvestments}
-              icon="📊"
-              gradient="bg-gradient-to-br from-[#3B82F6] to-[#06B6D4]"
-              loading={investmentStats.loading}
-            />
-            <StatCard
-              title="Portfolio Startups"
-              value={investmentStats.portfolioStartups}
-              icon="🚀"
-              gradient="bg-gradient-to-br from-[#10B981] to-[#059669]"
-              loading={investmentStats.loading}
-            />
-          </div>
+          {/* Investment stats removed as requested */}
 
           {/* Latest Fundings Approved */}
           <div className="mb-8">
             <LatestFundings />
           </div>
 
-          {/* Universal Search */}
-          <div className="mb-8">
-            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Search Network</h3>
-            <UniversalSearch />
-          </div>
+          {/* Universal Search removed as requested */}
 
           {/* Search Startups and Pitch Requests */}
           <div className="mb-8">
