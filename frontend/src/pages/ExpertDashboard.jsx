@@ -4,11 +4,11 @@ import { Link } from 'react-router-dom';
 import ThemeToggle from '../components/ThemeToggle';
 import ProfileSection from '../components/ProfileSection';
 import StatCard from '../components/StatCard';
-import SearchBar from '../components/SearchBar';
 import WorkTasks from '../components/WorkTasks';
 import NotificationDropdown from '../components/NotificationDropdown';
 import ExpertJobSearch from '../components/ExpertJobSearch';
 import RecommendedProfiles from '../components/RecommendedProfiles';
+import UniversalSearch from '../components/UniversalSearch';
 import axios from '../api/axios';
 
 function ExpertDashboard() {
@@ -160,6 +160,12 @@ function ExpertDashboard() {
               gradient="bg-gradient-to-br from-[#10B981] to-[#059669]"
               loading={stats.loading}
             />
+          </div>
+
+          {/* Universal Search */}
+          <div className="mb-8">
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Search Network</h3>
+            <UniversalSearch />
           </div>
 
           {/* Job Search and Recommendations */}

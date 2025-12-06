@@ -28,12 +28,31 @@ import notificationRoutes from './routes/notificationRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
 import pitchRoutes from './routes/pitchRoutes.js';
 import recommendationRoutes from './routes/recommendationRoutes.js';
+import searchRoutes from './routes/searchRoutes.js';
 
 // Load environment variables
 dotenv.config();
 
+// Global error handlers to prevent crashes
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('❌ Unhandled Rejection at:', promise, 'reason:', reason);
+  // Don't exit the process
+});
+
+process.on('uncaughtException', (error) => {
+  console.error('❌ Uncaught Exception:', error);
+  // Don't exit the process for non-critical errors
+  if (error.message?.includes('ECONNREFUSED') || error.message?.includes('ETIMEDOUT')) {
+    console.log('⚠️ Connection error, but server will continue running');
+  }
+});
+
 // Connect to MongoDB
-connectDB();
+connectDB().catch(err => {
+  console.error('MongoDB connection error:', err);
+});
+
+console.log('✓ Initializing Express app...');
 
 // Initialize Express app
 const app = express();
@@ -65,6 +84,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/pitches', pitchRoutes);
 app.use('/api/recommendations', recommendationRoutes);
+app.use('/api/search', searchRoutes);
 
 // Health check route
 app.get('/', (req, res) => {
@@ -96,4 +116,31 @@ httpServer.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📍 http://localhost:${PORT}`);
   console.log(`🔌 WebSocket server ready`);
+});
+
+// Handle server errors
+httpServer.on('error', (error) => {
+  if (error.code === 'EADDRINUSE') {
+    console.error(`❌ Port ${PORT} is already in use`);
+    process.exit(1);
+  } else {
+    console.error('❌ Server error:', error);
+  }
+});
+
+// Graceful shutdown
+process.on('SIGTERM', () => {
+  console.log('👋 SIGTERM received, closing server gracefully');
+  httpServer.close(() => {
+    console.log('✅ Server closed');
+    process.exit(0);
+  });
+});
+
+process.on('SIGINT', () => {
+  console.log('\n👋 SIGINT received, closing server gracefully');
+  httpServer.close(() => {
+    console.log('✅ Server closed');
+    process.exit(0);
+  });
 });

@@ -4,11 +4,11 @@ import { Link } from 'react-router-dom';
 import ThemeToggle from '../components/ThemeToggle';
 import ProfileSection from '../components/ProfileSection';
 import StatCard from '../components/StatCard';
-import SearchBar from '../components/SearchBar';
 import NotificationDropdown from '../components/NotificationDropdown';
 import VCStartupSearch from '../components/VCStartupSearch';
 import RecommendedProfiles from '../components/RecommendedProfiles';
 import LatestFundings from '../components/LatestFundings';
+import UniversalSearch from '../components/UniversalSearch';
 import axios from '../api/axios';
 
 function VCDashboard() {
@@ -184,6 +184,12 @@ function VCDashboard() {
           {/* Latest Fundings Approved */}
           <div className="mb-8">
             <LatestFundings />
+          </div>
+
+          {/* Universal Search */}
+          <div className="mb-8">
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Search Network</h3>
+            <UniversalSearch />
           </div>
 
           {/* Search Startups and Pitch Requests */}

@@ -4,10 +4,10 @@ import { Link } from 'react-router-dom';
 import ThemeToggle from '../components/ThemeToggle';
 import ProfileSection from '../components/ProfileSection';
 import StatCard from '../components/StatCard';
-import SearchBar from '../components/SearchBar';
 import NotificationDropdown from '../components/NotificationDropdown';
 import StartupSearch from '../components/StartupSearch';
 import AllVCs from '../components/AllVCs';
+import UniversalSearch from '../components/UniversalSearch';
 import axios from '../api/axios';
 
 function StartupDashboard() {
@@ -274,6 +274,12 @@ function StartupDashboard() {
               gradient="bg-gradient-to-br from-[#F59E0B] to-[#FBBF24]"
               loading={fundingStats.loading}
             />
+          </div>
+
+          {/* Universal Search */}
+          <div className="mb-8">
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Search Network</h3>
+            <UniversalSearch />
           </div>
 
           {/* Search Job Seekers */}
