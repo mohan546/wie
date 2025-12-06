@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
+import { useSocket } from '../context/SocketContext';
 
 const ExpertJobSearch = () => {
   const [jobs, setJobs] = useState([]);
@@ -10,12 +11,54 @@ const ExpertJobSearch = () => {
   const [selectedSkills, setSelectedSkills] = useState([]);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('all');
+  const [newWorkIds, setNewWorkIds] = useState(new Set());
   const navigate = useNavigate();
+  const { socket } = useSocket();
 
   useEffect(() => {
     fetchAllJobs();
     fetchRecommendedJobs();
+    
+    // Listen for new work posted via custom event
+    const handleWorkPosted = (event) => {
+      const payload = event.detail;
+      console.log('🆕 Work posted event received:', payload);
+      
+      // Mark this work as new
+      setNewWorkIds(prev => new Set([...prev, payload.workId]));
+      
+      // Refresh all jobs list
+      fetchAllJobs();
+      fetchRecommendedJobs();
+      
+      // Show toast notification
+      showToast(payload.message || `New work: ${payload.title}`);
+    };
+    
+    window.addEventListener('workPosted', handleWorkPosted);
+    
+    return () => {
+      window.removeEventListener('workPosted', handleWorkPosted);
+    };
   }, []);
+  
+  const showToast = (message) => {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = 'fixed top-20 right-6 z-50 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center gap-3 animate-slide-in';
+    toast.innerHTML = `
+      <div class="w-3 h-3 bg-white rounded-full animate-pulse"></div>
+      <span class="font-medium">${message}</span>
+    `;
+    document.body.appendChild(toast);
+    
+    // Remove after 5 seconds
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(400px)';
+      setTimeout(() => toast.remove(), 300);
+    }, 5000);
+  };
 
   const fetchAllJobs = async () => {
     try {
@@ -87,26 +130,40 @@ const ExpertJobSearch = () => {
     navigate(`/messages/${startupId}`);
   };
 
-  const renderJobCard = (job) => (
-    <div key={job._id} className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
-      <div className="flex justify-between items-start mb-4">
-        <div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white">{job.title}</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            Posted by: {job.createdBy?.username || 'Unknown'}
-          </p>
-        </div>
-        <div className="text-right">
-          {job.budget && (
-            <p className="text-lg font-semibold text-green-600 dark:text-green-400">
-              ${job.budget.toLocaleString()}
+  const renderJobCard = (job) => {
+    const isNew = newWorkIds.has(job._id);
+    const isRecentlyPosted = job.createdAt && (Date.now() - new Date(job.createdAt).getTime()) < 24 * 60 * 60 * 1000; // Within 24 hours
+    const showNewBadge = isNew || isRecentlyPosted;
+    
+    return (
+      <div key={job._id} className={`bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-all duration-300 ${
+        showNewBadge ? 'border-2 border-indigo-500 ring-2 ring-indigo-200 dark:ring-indigo-800' : ''
+      }`}>
+        <div className="flex justify-between items-start mb-4">
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-1">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white">{job.title}</h3>
+              {showNewBadge && (
+                <span className="px-3 py-1 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold rounded-full uppercase tracking-wide shadow-lg animate-pulse">
+                  🆕 NEW
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              Posted by: {job.createdBy?.username || 'Unknown'}
             </p>
-          )}
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Due: {new Date(job.dueDate).toLocaleDateString()}
-          </p>
+          </div>
+          <div className="text-right">
+            {job.budget && (
+              <p className="text-lg font-semibold text-green-600 dark:text-green-400">
+                ${job.budget.toLocaleString()}
+              </p>
+            )}
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Due: {new Date(job.dueDate).toLocaleDateString()}
+            </p>
+          </div>
         </div>
-      </div>
 
       <p className="text-gray-600 dark:text-gray-300 mb-4">{job.description}</p>
 
@@ -126,7 +183,7 @@ const ExpertJobSearch = () => {
       <div className="flex gap-3 mt-4">
         <button
           onClick={() => handleAcceptWork(job._id)}
-          className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+          className="flex-1 px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 font-medium shadow-md hover:shadow-lg"
         >
           Accept Work
         </button>
@@ -138,7 +195,8 @@ const ExpertJobSearch = () => {
         </button>
       </div>
     </div>
-  );
+    );
+  };
 
   return (
     <div className="space-y-6">

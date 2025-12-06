@@ -199,6 +199,41 @@ export const notifyFundingRejected = async (pitch, vc, startup, reason = null) =
 };
 
 /**
+ * Notify all experts when new work is posted
+ */
+export const notifyNewWorkPosted = async (work, startup, expertUsers) => {
+  try {
+    const notifications = [];
+    
+    for (const expert of expertUsers) {
+      const notification = await createAndEmitNotification({
+        recipient: expert._id,
+        sender: startup._id || startup,
+        type: 'new_work_posted',
+        title: `New Work Posted: ${work.title}`,
+        message: `${startup.name || startup.username || 'A startup'} posted a new work opportunity`,
+        actionUrl: `/expert-dashboard`,
+        priority: 'normal',
+        data: {
+          workId: work._id,
+          workTitle: work.title,
+          budget: work.budget,
+          skillsRequired: work.skillsRequired,
+          dueDate: work.dueDate
+        }
+      });
+      notifications.push(notification);
+    }
+    
+    console.log(`✅ Notified ${expertUsers.length} experts about new work: ${work.title}`);
+    return notifications;
+  } catch (error) {
+    console.error('Error notifying experts about new work:', error);
+    throw error;
+  }
+};
+
+/**
  * Mark notifications as read when user opens chat/work page
  */
 export const markRelatedNotificationsAsRead = async (userId, relatedUserId = null, type = null) => {
@@ -232,5 +267,6 @@ export default {
   notifyWorkCompletion,
   notifyFundingApproved,
   notifyFundingRejected,
+  notifyNewWorkPosted,
   markRelatedNotificationsAsRead
 };
