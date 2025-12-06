@@ -8,7 +8,6 @@ import NotificationDropdown from '../components/NotificationDropdown';
 import VCStartupSearch from '../components/VCStartupSearch';
 import RecommendedProfiles from '../components/RecommendedProfiles';
 import LatestFundings from '../components/LatestFundings';
-import UniversalSearch from '../components/UniversalSearch'; // <-- Added back from merge
 import axios from '../api/axios';
 
 function VCDashboard() {
@@ -133,11 +132,7 @@ function VCDashboard() {
             <LatestFundings />
           </div>
 
-          {/* ✅ Merged Universal Search Section */}
-          <div className="mb-8">
-            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Search Network</h3>
-            <UniversalSearch userRole="vc" />
-          </div>
+          {/* Search Network removed for VC dashboard */}
 
           {/* Startup Search */}
           <div className="mb-8">

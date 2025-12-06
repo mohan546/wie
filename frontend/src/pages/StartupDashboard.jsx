@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import ThemeToggle from '../components/ThemeToggle';
 import ProfileSection from '../components/ProfileSection';
-import StatCard from '../components/StatCard';
+// StatCard removed from startup dashboard as per request
 import NotificationDropdown from '../components/NotificationDropdown';
 // StartupSearch removed per request
 import AllVCs from '../components/AllVCs';
@@ -251,30 +251,7 @@ function StartupDashboard() {
             </div>
           </div>
 
-          {/* Funding Stats */}
-          <div className="grid md:grid-cols-3 gap-6 mb-8">
-            <StatCard
-              title="Total Fund Raised"
-              value={formatCurrency(fundingStats.totalFundRaised)}
-              icon="💰"
-              gradient="bg-gradient-to-br from-[#10B981] to-[#059669]"
-              loading={fundingStats.loading}
-            />
-            <StatCard
-              title="Funding Rounds"
-              value={fundingStats.rounds}
-              icon="📈"
-              gradient="bg-gradient-to-br from-[#6366F1] to-[#8B5CF6]"
-              loading={fundingStats.loading}
-            />
-            <StatCard
-              title="Investors"
-              value={fundingStats.investors}
-              icon="🤝"
-              gradient="bg-gradient-to-br from-[#F59E0B] to-[#FBBF24]"
-              loading={fundingStats.loading}
-            />
-          </div>
+          {/* Funding stats removed from Startup dashboard */}
 
           {/* Universal Search */}
           <div className="mb-8">
