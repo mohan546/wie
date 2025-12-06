@@ -262,7 +262,7 @@ const UniversalSearch = ({ userRole }) => {
   return (
     <div className="w-full">
       {/* Search Bar */}
-      <div className="bg-white rounded-lg shadow-md border border-indigo-100 p-4">
+      <div className="bg-black rounded-lg shadow-md border border-gray-700 p-4">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -271,12 +271,12 @@ const UniversalSearch = ({ userRole }) => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by name, skills, domains, industries, interests..."
-              className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-transparent bg-transparent text-white placeholder-gray-400"
             />
             {searchQuery && (
               <button
                 onClick={clearSearch}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-200"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -287,7 +287,7 @@ const UniversalSearch = ({ userRole }) => {
             className={`p-3 rounded-lg border transition-colors ${
               showFilters
                 ? 'bg-indigo-50 border-indigo-500 text-indigo-600'
-                : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                : 'border-gray-600 text-white hover:bg-gray-800'
             }`}
           >
             <Filter className="w-5 h-5" />

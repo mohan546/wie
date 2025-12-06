@@ -28,7 +28,19 @@ function ProfileSection() {
             <h2 className="text-2xl font-bold text-gray-800 dark:text-white">{user?.username}</h2>
             <p className="text-gray-600 dark:text-gray-400">{user?.email}</p>
             <span className="inline-block mt-1 px-3 py-1 bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white text-xs rounded-full">
-              {user?.role === 'expert' ? 'Expert/Student/Freelancer' : user?.role === 'startup' ? 'Startup' : 'VC'}
+              {(() => {
+                // Prefer showing the specific sub-role if available
+                const subRoleMap = {
+                  industry_expert: 'Industry Expert',
+                  student: 'Student',
+                  freelancer: 'Freelancer',
+                  startup: 'Startup',
+                  organisation: 'Organisation'
+                };
+                if (user?.subRole) return subRoleMap[user.subRole] || user.subRole;
+                // fallback to generic main role label
+                return user?.role === 'expert' ? 'Expert' : user?.role === 'startup' ? 'Startup' : 'VC';
+              })()}
             </span>
           </div>
         </div>
