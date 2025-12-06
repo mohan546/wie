@@ -7,17 +7,25 @@ const ExpertJobSearch = () => {
   const [jobs, setJobs] = useState([]);
   const [allJobs, setAllJobs] = useState([]);
   const [recommendedJobs, setRecommendedJobs] = useState([]);
+  const [myWork, setMyWork] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSkills, setSelectedSkills] = useState([]);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('all');
   const [newWorkIds, setNewWorkIds] = useState(new Set());
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [selectedWork, setSelectedWork] = useState(null);
+  const [submissionData, setSubmissionData] = useState({
+    submissionNotes: '',
+    submissionUrl: ''
+  });
   const navigate = useNavigate();
   const { socket } = useSocket();
 
   useEffect(() => {
     fetchAllJobs();
     fetchRecommendedJobs();
+    fetchMyWork();
     
     // Listen for new work posted via custom event
     const handleWorkPosted = (event) => {
@@ -82,6 +90,17 @@ const ExpertJobSearch = () => {
     }
   };
 
+  const fetchMyWork = async () => {
+    try {
+      const response = await api.get('/work/tasks/assigned');
+      if (response.data.success) {
+        setMyWork(response.data.data || []);
+      }
+    } catch (error) {
+      console.error('Fetch my work error:', error);
+    }
+  };
+
   const searchJobs = async (e) => {
     e?.preventDefault();
     setLoading(true);
@@ -116,6 +135,7 @@ const ExpertJobSearch = () => {
         alert('Work accepted successfully! Check "My Work" to view it.');
         fetchAllJobs();
         fetchRecommendedJobs();
+        fetchMyWork();
         if (activeTab === 'search') {
           searchJobs();
         }
@@ -124,6 +144,29 @@ const ExpertJobSearch = () => {
       console.error('Accept work error:', error);
       alert(error.response?.data?.message || 'Failed to accept work');
     }
+  };
+
+  const handleSubmitWork = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await api.post(`/work/tasks/${selectedWork._id}/submit`, submissionData);
+      
+      if (response.data.success) {
+        alert('Work submitted successfully! The startup will review it.');
+        setSubmissionData({ submissionNotes: '', submissionUrl: '' });
+        setShowSubmitModal(false);
+        setSelectedWork(null);
+        fetchMyWork();
+      }
+    } catch (error) {
+      console.error('Failed to submit work:', error);
+      alert(error.response?.data?.message || 'Failed to submit work');
+    }
+  };
+
+  const openSubmitModal = (work) => {
+    setSelectedWork(work);
+    setShowSubmitModal(true);
   };
 
   const viewStartup = (startupId) => {
@@ -246,6 +289,16 @@ const ExpertJobSearch = () => {
           Recommended ({recommendedJobs.length})
         </button>
         <button
+          onClick={() => setActiveTab('mywork')}
+          className={`px-6 py-3 font-medium transition-colors ${
+            activeTab === 'mywork'
+              ? 'text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-600'
+              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+          }`}
+        >
+          My Work ({myWork.length})
+        </button>
+        <button
           onClick={() => setActiveTab('search')}
           className={`px-6 py-3 font-medium transition-colors ${
             activeTab === 'search'
@@ -306,6 +359,125 @@ const ExpertJobSearch = () => {
         </div>
       )}
 
+      {activeTab === 'mywork' && (
+        <div>
+          <div className="mb-4">
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+              My Assigned Work
+            </h3>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              Work you've accepted and are currently working on
+            </p>
+          </div>
+          {myWork.length === 0 ? (
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
+              <p className="text-gray-500 dark:text-gray-400">
+                No assigned work yet. Accept jobs from the "All Jobs" tab to get started!
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {myWork.map((work) => (
+                <div
+                  key={work._id}
+                  className="border border-gray-200 dark:border-gray-700 rounded-[14px] p-5 hover:shadow-md transition-shadow bg-gradient-to-br from-white to-indigo-50 dark:from-gray-800 dark:to-gray-800/50"
+                >
+                  <div className="flex justify-between items-start mb-3">
+                    <div>
+                      <h4 className="font-bold text-lg text-gray-800 dark:text-white mb-1">
+                        {work.title}
+                      </h4>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        Status: <span className={`font-semibold capitalize ${
+                          work.status === 'Assigned' ? 'text-blue-600' :
+                          work.status === 'Submitted' ? 'text-yellow-600' :
+                          'text-green-600'
+                        }`}>
+                          {work.status}
+                        </span>
+                      </p>
+                    </div>
+                    {work.budget && (
+                      <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-sm font-semibold">
+                        ${work.budget.toLocaleString()}
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-gray-700 dark:text-gray-300 mb-4 line-clamp-2">
+                    {work.description}
+                  </p>
+
+                  {work.skillsRequired && work.skillsRequired.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {work.skillsRequired.map((skill, idx) => (
+                        <span
+                          key={idx}
+                          className="px-3 py-1 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full text-xs font-semibold"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {work.submission && (
+                    <div className="mb-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                      <p className="text-sm text-yellow-800 dark:text-yellow-200 font-semibold mb-2">
+                        📝 Submission Details
+                      </p>
+                      <p className="text-sm text-gray-700 dark:text-gray-300">
+                        {work.submission.notes}
+                      </p>
+                      {work.submission.fileUrl && (
+                        <a
+                          href={work.submission.fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline mt-2 inline-block"
+                        >
+                          View Submission File →
+                        </a>
+                      )}
+                    </div>
+                  )}
+
+                  {work.status === 'Assigned' && (
+                    <button
+                      onClick={() => openSubmitModal(work)}
+                      className="btn-primary w-full text-sm py-2"
+                    >
+                      Submit Work
+                    </button>
+                  )}
+
+                  {work.status === 'Submitted' && (
+                    <div className="text-center py-2 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg">
+                      <p className="text-sm text-yellow-700 dark:text-yellow-300 font-semibold">
+                        ⏳ Awaiting Startup Review
+                      </p>
+                    </div>
+                  )}
+
+                  {work.status === 'Completed' && (
+                    <div className="text-center py-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
+                      <p className="text-sm text-green-700 dark:text-green-300 font-semibold">
+                        ✅ Work Approved!
+                      </p>
+                      {work.rating && (
+                        <p className="text-xs text-green-600 dark:text-green-400 mt-1">
+                          Rating: {'⭐'.repeat(work.rating)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {activeTab === 'search' && (
         <div>
           <div className="mb-4">
@@ -322,6 +494,60 @@ const ExpertJobSearch = () => {
               {jobs.map(renderJobCard)}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Submit Work Modal */}
+      {showSubmitModal && selectedWork && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-[20px] p-8 max-w-2xl w-full">
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">
+              Submit Work: {selectedWork.title}
+            </h3>
+            <form onSubmit={handleSubmitWork}>
+              <div className="mb-4">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  Submission Notes
+                </label>
+                <textarea
+                  value={submissionData.submissionNotes}
+                  onChange={(e) => setSubmissionData({ ...submissionData, submissionNotes: e.target.value })}
+                  placeholder="Describe what you've completed..."
+                  required
+                  rows="4"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div className="mb-6">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  Submission File URL (Optional)
+                </label>
+                <input
+                  type="url"
+                  value={submissionData.submissionUrl}
+                  onChange={(e) => setSubmissionData({ ...submissionData, submissionUrl: e.target.value })}
+                  placeholder="https://drive.google.com/..."
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div className="flex gap-3">
+                <button type="submit" className="btn-primary flex-1">
+                  Submit Work
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSubmitModal(false);
+                    setSelectedWork(null);
+                    setSubmissionData({ submissionNotes: '', submissionUrl: '' });
+                  }}
+                  className="px-6 py-3 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-[10px] hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>
