@@ -6,7 +6,7 @@ import ProfileSection from '../components/ProfileSection';
 // Stat cards removed per request
 import WorkTasks from '../components/WorkTasks';
 import NotificationDropdown from '../components/NotificationDropdown';
-// ExpertJobSearch removed per request
+import ExpertJobSearch from '../components/ExpertJobSearch';
 import RecommendedProfiles from '../components/RecommendedProfiles';
 import UniversalSearch from '../components/UniversalSearch';
 import axios from '../api/axios';
@@ -105,7 +105,11 @@ function ExpertDashboard() {
             <UniversalSearch userRole="expert" />
           </div>
 
-          {/* Job Search and Recommendations removed */}
+          {/* Work Opportunities */}
+          <div className="mb-8">
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">💼 Work Opportunities</h3>
+            <ExpertJobSearch />
+          </div>
 
           {/* Recommended Profiles */}
           <div className="mb-8">

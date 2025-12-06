@@ -14,7 +14,7 @@ const notificationSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['pitch_request', 'message', 'work_assigned', 'work_submitted', 'work_completed', 'funding_approved', 'funding_rejected'],
+    enum: ['pitch_request', 'message', 'work_assigned', 'work_submitted', 'work_completed', 'funding_approved', 'funding_rejected', 'new_work_posted'],
     required: true
   },
   title: {

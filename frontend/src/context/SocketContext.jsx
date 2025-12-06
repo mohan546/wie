@@ -69,6 +69,33 @@ export const SocketProvider = ({ children }) => {
       console.log('💬 New message received:', message);
     });
 
+    // Listen for new work posted
+    newSocket.on('new_work_posted', (payload) => {
+      console.log('🆕 New work posted:', payload);
+      
+      // Create a notification object to add to the list
+      const workNotification = {
+        id: Date.now(),
+        type: 'new_work_posted',
+        title: `New Work: ${payload.title}`,
+        message: payload.message,
+        createdAt: payload.createdAt,
+        read: false,
+        data: {
+          workId: payload.workId,
+          startupId: payload.startupId
+        }
+      };
+      
+      setNotifications(prev => [workNotification, ...prev]);
+      
+      // Play notification sound
+      playNotificationSound();
+      
+      // Dispatch custom event for components to listen to
+      window.dispatchEvent(new CustomEvent('workPosted', { detail: payload }));
+    });
+
     // Cleanup on unmount
     return () => {
       console.log('🔌 Disconnecting socket');

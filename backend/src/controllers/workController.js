@@ -1,6 +1,7 @@
 import Work from '../models/Work.js';
 import User from '../models/User.js';
-import { notifyWorkAssignment, notifyWorkSubmission, notifyWorkCompletion } from '../utils/notificationUtils.js';
+import { notifyWorkAssignment, notifyWorkSubmission, notifyWorkCompletion, notifyNewWorkPosted } from '../utils/notificationUtils.js';
+import { emitToUser, getIO } from '../config/socket.js';
 
 // @desc    Create a new work task
 // @route   POST /api/works/create
@@ -27,6 +28,44 @@ export const createWork = async (req, res) => {
       createdBy: req.user._id,
       status: 'Open'
     });
+
+    // Populate the work with creator details
+    await work.populate('createdBy', 'username name email role');
+
+    // Find all experts, students, and freelancers to notify
+    try {
+      const expertUsers = await User.find({
+        role: { $in: ['expert', 'student', 'freelancer'] },
+        _id: { $ne: req.user._id } // Exclude the creator
+      }).select('_id name username email');
+
+      console.log(`📢 Notifying ${expertUsers.length} experts about new work: ${work.title}`);
+
+      // Create notifications for all experts
+      if (expertUsers.length > 0) {
+        await notifyNewWorkPosted(work, req.user, expertUsers);
+        
+        // Emit real-time socket event to all experts
+        const io = getIO();
+        expertUsers.forEach(expert => {
+          emitToUser(expert._id.toString(), 'new_work_posted', {
+            workId: work._id,
+            title: work.title,
+            description: work.description,
+            budget: work.budget,
+            skillsRequired: work.skillsRequired,
+            dueDate: work.dueDate,
+            startupName: req.user.name || req.user.username,
+            startupId: req.user._id,
+            message: `New Work Posted: ${work.title} by ${req.user.name || req.user.username}`,
+            createdAt: work.createdAt
+          });
+        });
+      }
+    } catch (notifError) {
+      console.error('❌ Error sending work notifications:', notifError);
+      // Don't fail the request if notifications fail
+    }
 
     res.status(201).json({
       success: true,
